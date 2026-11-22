@@ -48,7 +48,7 @@ import { paymentService } from "@/lib/services/payment-service";
 
 import { orderService } from "@/lib/services/order-service";
 
-import { openRazorpay } from "@/lib/payment/razorpay";
+import { openRazorpay, cleanupRazorpay } from "@/lib/payment/razorpay";
 
 import { notify } from "@/lib/notify";
 
@@ -71,6 +71,14 @@ export default function CheckoutPage() {
     const [showNewAddressForm, setShowNewAddressForm] = useState(false);
 
     const [submitLoading, setSubmitLoading] = useState(false);
+    const [isRazorpayActive, setIsRazorpayActive] = useState(false);
+    const isPlacingOrderRef = React.useRef(false);
+
+    useEffect(() => {
+        return () => {
+            cleanupRazorpay();
+        };
+    }, []);
     const [upiPaymentWaiting, setUpiPaymentWaiting] = useState(false);
     const [upiPaymentId, setUpiPaymentId] = useState<string | null>(null);
     const [upiOrderId, setUpiOrderId] = useState<string | null>(null);
@@ -265,9 +273,8 @@ export default function CheckoutPage() {
             });
 
         } finally {
-
             setSubmitLoading(false);
-
+            isPlacingOrderRef.current = false;
         }
 
     };
@@ -397,33 +404,25 @@ export default function CheckoutPage() {
             }
 
             else if (paymentMethod === "RAZORPAY") {
-
-                // ऑनलाइन गेटवे ट्रांजेक्शन बनाएँ
-
                 const payment = await paymentService.createPayment({
-
                     orderId: order.orderId
-
                 }, paymentKey);
 
-                // Hide loader before opening Razorpay so it doesn't block the screen or trap focus
+                // Hide loader before opening Razorpay so it does not block the screen
                 setSubmitLoading(false);
+                setIsRazorpayActive(true);
 
-                // रेज़रपे पॉपअप खोलें
-
-                await openRazorpay(payment, () => {
-
-                    setSubmitLoading(true);
-                    router.push(`/orders/${order.orderId}`);
-
-                }, {
-
-                    name: fullName || "MaithilHaat Customer",
-
-                    contact: phoneNumber,
-
-                });
-
+                try {
+                    await openRazorpay(payment, () => {
+                        setSubmitLoading(true);
+                        router.push(`/orders/${order.orderId}`);
+                    }, {
+                        name: fullName || "MaithilHaat Customer",
+                        contact: phoneNumber,
+                    });
+                } finally {
+                    setIsRazorpayActive(false);
+                }
             } else {
 
                 // Cash on Delivery (COD) फ्लो
@@ -522,7 +521,7 @@ export default function CheckoutPage() {
                 </div>
             )}
 
-            {submitLoading && (
+            {submitLoading && !isRazorpayActive && (
 
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2b1710]/72 px-4 backdrop-blur-md">
 
@@ -758,7 +757,7 @@ export default function CheckoutPage() {
 
                                                 )}
 
-                                                <Button onClick={handleAddNewAddress} disabled={submitLoading} className="mh-press mh-shine h-12 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold flex-[2]">
+                                                <Button onClick={handleAddNewAddress} disabled={submitLoading || isRazorpayActive} className="mh-press mh-shine h-12 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold flex-[2]">
 
                                                     {submitLoading ? "Saving Address..." : "Save and Select Address"}
 
@@ -957,10 +956,10 @@ export default function CheckoutPage() {
                                         <ChevronRight className="h-5 w-5 mr-2" />
 
                                         {submitLoading
-
                                             ? "Processing Order..."
-
-                                            : paymentMethod === "RAZORPAY"
+                                            : isRazorpayActive
+                                                ? "Opening Razorpay..."
+                                                : paymentMethod === "RAZORPAY"
 
                                                 ? "Pay with Razorpay"
 
