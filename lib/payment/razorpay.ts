@@ -20,28 +20,11 @@ interface RazorpayOptions {
         email?: string;
     };
     notes?: Record<string, string>;
-    method?: {
-        upi?: boolean;
-        card?: boolean;
-        netbanking?: boolean;
-        wallet?: boolean;
-        paylater?: boolean;
-    };
-    config?: {
-        display: {
-            blocks: Record<string, {
-                name: string;
-                instruments: Array<{ method: string }>;
-            }>;
-            sequence: string[];
-            preferences: {
-                show_default_blocks: boolean;
-            };
-        };
-    };
     handler: (response: RazorpaySuccessResponse) => Promise<void>;
     modal: {
         ondismiss: () => void;
+        escape?: boolean;
+        backdropclose?: boolean;
     };
     theme: {
         color: string;
@@ -50,6 +33,7 @@ interface RazorpayOptions {
 
 interface RazorpayInstance {
     open: () => void;
+    on: (event: string, callback: (response: any) => void) => void;
 }
 
 declare global {
@@ -64,18 +48,53 @@ interface RazorpayCustomerPrefill {
     email?: string;
 }
 
+function loadRazorpayScript(): Promise<boolean> {
+    return new Promise((resolve) => {
+        if (typeof window === "undefined") {
+            resolve(false);
+            return;
+        }
+        if (window.Razorpay) {
+            resolve(true);
+            return;
+        }
+        const existingScript = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+        if (existingScript) {
+            existingScript.addEventListener("load", () => resolve(true));
+            existingScript.addEventListener("error", () => resolve(false));
+            return;
+        }
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.async = true;
+        script.onload = () => resolve(true);
+        script.onerror = () => resolve(false);
+        document.body.appendChild(script);
+    });
+}
+
 export async function openRazorpay(
     payment: PaymentResponse,
     onSuccess: () => void,
     prefill?: RazorpayCustomerPrefill
 ) {
+    const isLoaded = await loadRazorpayScript();
+    if (!isLoaded || !window.Razorpay) {
+        throw new Error("Razorpay checkout SDK failed to load. Please check your internet connection.");
+    }
+
+    const razorpayKey = payment.razorpayKey;
+    if (!razorpayKey) {
+        throw new Error("Razorpay Key is missing from payment details.");
+    }
+
     return new Promise<void>((resolve, reject) => {
         const options: RazorpayOptions = {
-            key: payment.razorpayKey,
+            key: razorpayKey,
 
-            amount: payment.amount * 100,
+            amount: Math.round(payment.amount * 100),
 
-            currency: payment.currency,
+            currency: payment.currency || "INR",
 
             order_id: payment.gatewayOrderId,
 
@@ -91,41 +110,6 @@ export async function openRazorpay(
                 brand: "MaithilHaat",
                 orderId: payment.orderId,
                 gateway: payment.gateway,
-            },
-
-            method: {
-                upi: true,
-                card: true,
-                netbanking: true,
-                wallet: true,
-                paylater: true,
-            },
-
-            config: {
-                display: {
-                    blocks: {
-                        upi: {
-                            name: "UPI",
-                            instruments: [{ method: "upi" }],
-                        },
-                        card: {
-                            name: "Cards",
-                            instruments: [{ method: "card" }],
-                        },
-                        netbanking: {
-                            name: "Netbanking",
-                            instruments: [{ method: "netbanking" }],
-                        },
-                        wallet: {
-                            name: "Wallets",
-                            instruments: [{ method: "wallet" }],
-                        },
-                    },
-                    sequence: ["block.upi", "block.card", "block.netbanking", "block.wallet"],
-                    preferences: {
-                        show_default_blocks: true,
-                    },
-                },
             },
 
             handler: async function (response) {
@@ -149,9 +133,11 @@ export async function openRazorpay(
 
             modal: {
                 ondismiss: function () {
-                    console.log("Payment cancelled");
+                    console.log("Payment modal dismissed");
                     resolve();
                 },
+                escape: true,
+                backdropclose: false,
             },
 
             theme: {
@@ -160,6 +146,11 @@ export async function openRazorpay(
         };
 
         const razorpay = new window.Razorpay(options);
+
+        razorpay.on("payment.failed", function (response: any) {
+            console.error("Payment failed:", response.error);
+            reject(new Error(response.error?.description || "Payment failed. Please try again."));
+        });
 
         razorpay.open();
     });

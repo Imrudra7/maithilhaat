@@ -12,21 +12,38 @@ export interface VerifyPaymentRequest {
     providerSignature: string;
 }
 
+export interface UPIPaymentResponse {
+    providerOrderId: string;
+    clientOrderId: string;
+    amount: number;
+    currency: string;
+    status: string;
+    paymentUrl: string;
+    upiIntent: string;
+    expiresAt: string;
+}
+
 export interface PaymentResponse {
     paymentId: string;
     orderId: string;
+    userId?: string;
 
     amount: number;
     currency: string;
-
     status: string;
 
     gateway: string;
 
-    razorpayKey: string;
-
+    // Razorpay specific
+    razorpayKey?: string;
     gatewayOrderId: string;
     gatewayPaymentId?: string;
+
+    // UPI Gateway specific
+    upiPaymentResponse?: UPIPaymentResponse;
+
+    createdAt?: string;
+    updatedAt?: string;
 }
 
 class PaymentService {
@@ -40,6 +57,26 @@ class PaymentService {
             MaithilResponse<PaymentResponse>
         >(
             "/payment/api",
+            request,
+            {
+                headers: {
+                    "Idempotency-Key": idempotencyKey
+                }
+            }
+        );
+
+        return response.data.data;
+    }
+
+    async createPaymentUPIGateway(
+        request: CreatePaymentRequest,
+        idempotencyKey: string
+    ): Promise<PaymentResponse> {
+
+        const response = await apiClient.post<
+            MaithilResponse<PaymentResponse>
+        >(
+            "/payment/api/upi",
             request,
             {
                 headers: {
