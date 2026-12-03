@@ -212,156 +212,193 @@ export default function CheckoutPage() {
 
     }, []);
 
+    const normalizePhoneNumber = (raw: string) => {
+        const digits = raw.replace(/\D/g, "");
+        if (digits.length === 12 && digits.startsWith("91")) {
+            return digits.slice(2);
+        }
+        if (digits.length === 11 && digits.startsWith("0")) {
+            return digits.slice(1);
+        }
+        return digits;
+    };
+
+    const parseSavedAddress = (addr: string, fallbackCity: string, fallbackPincode: string) => {
+        const trimmed = addr.trim();
+        const pincodeMatch = trimmed.match(/\b(\d{6})\b/);
+        const extractedPincode = pincodeMatch ? pincodeMatch[1] : fallbackPincode.trim();
+
+        const parts = trimmed.split(",").map((p) => p.trim()).filter(Boolean);
+        let extractedCity = fallbackCity.trim();
+
+        if (parts.length > 0) {
+            const lastPart = parts[parts.length - 1];
+            if (lastPart.includes(" - ")) {
+                extractedCity = lastPart.split(" - ")[0].trim() || extractedCity;
+            } else if (pincodeMatch && parts.length >= 2) {
+                const partWithPin = parts.find((p) => p.includes(pincodeMatch[1])) || parts[parts.length - 1];
+                const cleaned = partWithPin.replace(pincodeMatch[1], "").replace(/[-,]/g, "").trim();
+                extractedCity = cleaned || (parts.length >= 2 ? parts[parts.length - 2] : lastPart);
+            } else {
+                extractedCity = lastPart.replace(/\b\d{6}\b/g, "").trim() || extractedCity;
+            }
+        }
+
+        return {
+            city: extractedCity || "Unknown",
+            postalCode: extractedPincode,
+        };
+    };
+
     // --- प्रोफाइल में नया पता जोड़ने का हैंडलर ---
 
     const handleAddNewAddress = async () => {
+        const cleanPhone = normalizePhoneNumber(phoneNumber);
+        const cleanPincode = pincode.trim();
 
-        if (!streetAddress || !city || !pincode) {
-
-            notify.warning("Address incomplete", {
-
-                description: "Please fill street address, city and pincode before saving.",
-
+        if (!fullName.trim()) {
+            notify.warning("Name required", {
+                description: "Please enter a contact name for delivery.",
             });
-
             return;
+        }
 
+        if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+            notify.warning("Invalid mobile number", {
+                description: "Please enter a valid 10-digit Indian mobile number starting with 6-9.",
+            });
+            return;
+        }
+
+        if (!streetAddress.trim() || !city.trim() || !/^\d{6}$/.test(cleanPincode)) {
+            notify.warning("Address incomplete", {
+                description: "Please fill street address, city and a valid 6-digit pincode before saving.",
+            });
+            return;
         }
 
         setSubmitLoading(true);
 
         // बैकेंड पर `List<String>` में स्टोर करने के लिए स्ट्रिंग कॉम्बिनेशन बनाएँ
-
-        const formattedAddress = `${streetAddress}, ${city} - ${pincode}`;
-
+        const formattedAddress = `${streetAddress.trim()}, ${city.trim()} - ${cleanPincode}`;
         const updatedAddressesList = [...savedAddresses, formattedAddress];
 
         try {
-
             await userService.updateUserProfile({
-
-                fullName,
-
+                fullName: fullName.trim(),
                 email: "",
-
-                phoneNumber,
-
-                addresses: updatedAddressesList
-
+                phoneNumber: cleanPhone,
+                addresses: updatedAddressesList,
             });
 
+            setPhoneNumber(cleanPhone);
             setSavedAddresses(updatedAddressesList);
-
             setSelectedAddress(formattedAddress);
-
             setShowNewAddressForm(false);
 
             notify.success("Address saved", {
-
                 description: "Your delivery address is ready for this order.",
-
             });
-
         } catch (error) {
-
             console.error("Failed to save address to profile:", error);
-
             notify.error("Address could not be saved", {
-
                 description: "Please check your details and try again.",
-
             });
-
         } finally {
             setSubmitLoading(false);
-            isPlacingOrderRef.current = false;
         }
-
     };
 
     // --- आर्डर सबमिट और पेमेंट प्रोसेस करने का मुख्य फंक्शन ---
 
     const handlePlaceOrder = async () => {
+        if (isPlacingOrderRef.current || submitLoading || isRazorpayActive) {
+            return;
+        }
+
+        const cleanName = fullName.trim();
+        const cleanPhone = normalizePhoneNumber(phoneNumber);
+
+        if (!cleanName) {
+            notify.warning("Contact name required", {
+                description: "Please enter your full name in Shipping Address.",
+            });
+            setStep(1);
+            return;
+        }
+
+        if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+            notify.warning("Valid mobile number required", {
+                description: "Please enter a valid 10-digit Indian mobile number starting with 6-9.",
+            });
+            setStep(1);
+            return;
+        }
+
+        let orderAddressPayload;
+
+        if (showNewAddressForm || savedAddresses.length === 0) {
+            const cleanStreet = streetAddress.trim();
+            const cleanCity = city.trim();
+            const cleanPincode = pincode.trim();
+
+            if (!cleanStreet || !cleanCity || !/^\d{6}$/.test(cleanPincode)) {
+                notify.warning("Shipping address incomplete", {
+                    description: "Please fill street address, city and a valid 6-digit pincode.",
+                });
+                setStep(1);
+                return;
+            }
+
+            orderAddressPayload = {
+                fullName: cleanName,
+                phoneNumber: cleanPhone,
+                addressLine1: cleanStreet,
+                city: cleanCity,
+                state: "Bihar",
+                country: "India",
+                postalCode: cleanPincode,
+            };
+        } else {
+            const parsed = parseSavedAddress(selectedAddress, city, pincode);
+
+            if (!selectedAddress.trim() || !/^\d{6}$/.test(parsed.postalCode)) {
+                notify.warning("Valid 6-digit pincode required", {
+                    description: "Your selected address does not include a 6-digit pincode. Please enter pincode or add a new address.",
+                });
+                setStep(1);
+                return;
+            }
+
+            orderAddressPayload = {
+                fullName: cleanName,
+                phoneNumber: cleanPhone,
+                addressLine1: selectedAddress.trim(),
+                city: parsed.city,
+                state: "Bihar",
+                country: "India",
+                postalCode: parsed.postalCode,
+            };
+        }
+
+        isPlacingOrderRef.current = true;
 
         const paymentWindow =
-
             paymentMethod === "UPI"
-
                 ? window.open("about:blank", "_blank")
-
                 : null;
 
         if (paymentMethod === "UPI" && !paymentWindow) {
-
+            isPlacingOrderRef.current = false;
             notify.warning("Popup blocked", {
-
                 description: "Please allow popups for MaithilArt and try again.",
-
             });
-
             return;
-
         }
 
         setSubmitLoading(true);
 
         try {
-
-            let orderAddressPayload;
-
-            if (showNewAddressForm || savedAddresses.length === 0) {
-
-                // अगर नया एड्रेस फॉर्म खुला है तो डायरेक्ट इनपुट्स उठाओ
-
-                orderAddressPayload = {
-
-                    fullName,
-
-                    phoneNumber,
-
-                    addressLine1: streetAddress,
-
-                    city,
-
-                    state: "Bihar", // डिफ़ॉल्ट या इनपुट से
-
-                    country: "India",
-
-                    postalCode: pincode
-
-                };
-
-            } else {
-
-                // अगर सेव किया हुआ एड्रेस स्ट्रिंग चुना है, तो उसे तोड़कर (Parse) ऑब्जेक्ट में बदलें
-
-                const parts = selectedAddress.split(", ");
-
-                const cityWithPincode = parts[parts.length - 1] || "";
-
-                const parsedCity = cityWithPincode.split(" - ")[0] || city || "Unknown";
-
-                const parsedPincode = cityWithPincode.split(" - ")[1] || pincode || "000000";
-
-                orderAddressPayload = {
-
-                    fullName: fullName || "User",
-
-                    phoneNumber: phoneNumber || "0000000000",
-
-                    addressLine1: selectedAddress,
-
-                    city: parsedCity,
-
-                    state: "Bihar",
-
-                    country: "India",
-
-                    postalCode: parsedPincode
-
-                };
-
-            }
 
             const orderKey = crypto.randomUUID();
 
@@ -445,24 +482,21 @@ export default function CheckoutPage() {
 
             }
 
-        } catch (error) {
-
+        } catch (error: any) {
             if (paymentWindow && !paymentWindow.closed) {
                 paymentWindow.close();
             }
             setUpiPaymentWaiting(false);
             console.error("Error processing order:", error);
 
+            const apiMessage = error?.response?.data?.message;
+
             notify.error("Order could not be placed", {
-
-                description: "Please try again. If payment was deducted, check your orders in a moment.",
-
+                description: apiMessage || "Please try again. If payment was deducted, check your orders in a moment.",
             });
-
         } finally {
-
             setSubmitLoading(false);
-
+            isPlacingOrderRef.current = false;
         }
 
     };
@@ -685,16 +719,56 @@ export default function CheckoutPage() {
 
                                             </RadioGroup>
 
+                                            <div className="grid grid-cols-1 gap-4 rounded-2xl border border-white/60 bg-white/48 p-4 shadow-sm backdrop-blur-xl sm:grid-cols-2">
+                                                <div className="space-y-2">
+                                                    <Label className="font-bold text-xs uppercase text-slate-500">Contact Name</Label>
+                                                    <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Enter full name" className="rounded-xl h-11 bg-white" />
+                                                </div>
+                                                <div className="space-y-2">
+                                                    <Label className="font-bold text-xs uppercase text-slate-500">Mobile Number</Label>
+                                                    <Input value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} placeholder="10-digit mobile (starts with 6-9)" className="rounded-xl h-11 bg-white" />
+                                                </div>
+                                                {selectedAddress && !/\b\d{6}\b/.test(selectedAddress) && (
+                                                    <div className="space-y-2 sm:col-span-2">
+                                                        <Label className="font-bold text-xs uppercase text-slate-500">Pincode (Missing from saved address)</Label>
+                                                        <Input value={pincode} onChange={(e) => setPincode(e.target.value)} placeholder="6-digit pincode" className="rounded-xl h-11 bg-white" />
+                                                    </div>
+                                                )}
+                                            </div>
+
                                             <Button variant="outline" onClick={() => setShowNewAddressForm(true)} className="mh-press w-full h-12 border-dashed border-2 border-primary/20 bg-white/52 hover:border-primary rounded-xl text-slate-600 font-bold flex items-center justify-center gap-2">
-
                                                 <Plus className="h-4 w-4" /> Add New Address
-
                                             </Button>
 
-                                            <Button onClick={() => setStep(2)} className="mh-press mh-shine w-full h-14 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black text-lg mt-4" disabled={!selectedAddress}>
-
+                                            <Button
+                                                onClick={() => {
+                                                    const cleanPhone = normalizePhoneNumber(phoneNumber);
+                                                    if (!fullName.trim()) {
+                                                        notify.warning("Contact name required", {
+                                                            description: "Please enter your full name before continuing.",
+                                                        });
+                                                        return;
+                                                    }
+                                                    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+                                                        notify.warning("Valid mobile number required", {
+                                                            description: "Please enter a valid 10-digit Indian mobile number starting with 6-9.",
+                                                        });
+                                                        return;
+                                                    }
+                                                    const parsed = parseSavedAddress(selectedAddress, city, pincode);
+                                                    if (!/^\d{6}$/.test(parsed.postalCode)) {
+                                                        notify.warning("Valid 6-digit pincode required", {
+                                                            description: "Please enter a valid 6-digit pincode for delivery.",
+                                                        });
+                                                        return;
+                                                    }
+                                                    setPhoneNumber(cleanPhone);
+                                                    setStep(2);
+                                                }}
+                                                className="mh-press mh-shine w-full h-14 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black text-lg mt-4"
+                                                disabled={!selectedAddress}
+                                            >
                                                 Deliver to Selected Address
-
                                             </Button>
 
                                         </div>

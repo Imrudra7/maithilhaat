@@ -1,4 +1,4 @@
-﻿import { PaymentResponse, paymentService } from "@/lib/services/payment-service";
+import { PaymentResponse, paymentService } from "@/lib/services/payment-service";
 
 interface RazorpaySuccessResponse {
     razorpay_order_id: string;
@@ -52,8 +52,10 @@ interface RazorpayCustomerPrefill {
 let activeRazorpayInstance: RazorpayInstance | null = null;
 
 /**
- * Safely closes any existing Razorpay modal and purges leftover DOM iframe containers.
- * Prevents "This browser is not supported" error triggered by stale checkout instances or mutated contentWindow.
+ * Safely closes an open Razorpay modal instance without removing Razorpay's
+ * singleton `.razorpay-container` or iframe from the DOM (removing those
+ * detaches Razorpay's cached container and causes `contentWindow === null`,
+ * triggering "This browser is not supported").
  */
 export function cleanupRazorpay() {
     if (activeRazorpayInstance) {
@@ -63,23 +65,6 @@ export function cleanupRazorpay() {
             console.warn("Could not close active Razorpay instance:", e);
         }
         activeRazorpayInstance = null;
-    }
-
-    if (typeof document !== "undefined") {
-        try {
-            const staleElements = document.querySelectorAll(
-                ".razorpay-container, .razorpay-backdrop, iframe[name^='razorpay']"
-            );
-            staleElements.forEach((el) => {
-                try {
-                    el.remove();
-                } catch {
-                    // ignore removal errors
-                }
-            });
-        } catch (e) {
-            console.warn("Error cleaning up stale Razorpay elements:", e);
-        }
     }
 }
 
@@ -100,24 +85,34 @@ function loadRazorpayScript(): Promise<boolean> {
         );
 
         if (existingScript) {
-            if (window.Razorpay) {
-                resolve(true);
-                return;
-            }
-            existingScript.addEventListener("load", () => resolve(true));
-            existingScript.addEventListener("error", () => resolve(false));
-            setTimeout(() => {
+            let done = false;
+            const finish = (ok: boolean) => {
+                if (done) return;
+                done = true;
+                resolve(ok);
+            };
+
+            existingScript.addEventListener("load", () => finish(Boolean(window.Razorpay)), { once: true });
+            existingScript.addEventListener("error", () => finish(false), { once: true });
+
+            const pollInterval = setInterval(() => {
                 if (window.Razorpay) {
-                    resolve(true);
+                    clearInterval(pollInterval);
+                    finish(true);
                 }
-            }, 300);
+            }, 100);
+
+            setTimeout(() => {
+                clearInterval(pollInterval);
+                finish(Boolean(window.Razorpay));
+            }, 8000);
             return;
         }
 
         const script = document.createElement("script");
         script.src = "https://checkout.razorpay.com/v1/checkout.js";
         script.async = true;
-        script.onload = () => resolve(true);
+        script.onload = () => resolve(Boolean(window.Razorpay));
         script.onerror = () => resolve(false);
         document.body.appendChild(script);
     });
@@ -128,7 +123,6 @@ export async function openRazorpay(
     onSuccess: () => void,
     prefill?: RazorpayCustomerPrefill
 ) {
-    // 1. Purge any prior modal or iframe to prevent contentWindow corruption
     cleanupRazorpay();
 
     const isLoaded = await loadRazorpayScript();
@@ -147,6 +141,7 @@ export async function openRazorpay(
         const handleSuccess = async (response: RazorpaySuccessResponse) => {
             if (isSettled) return;
             isSettled = true;
+            activeRazorpayInstance = null;
             try {
                 await paymentService.verifyPayment({
                     paymentId: payment.paymentId,
@@ -155,11 +150,9 @@ export async function openRazorpay(
                     providerSignature: response.razorpay_signature,
                 }, crypto.randomUUID());
 
-                cleanupRazorpay();
                 onSuccess();
                 resolve();
             } catch (error) {
-                cleanupRazorpay();
                 reject(error);
             }
         };
@@ -167,7 +160,7 @@ export async function openRazorpay(
         const handleDismiss = () => {
             if (isSettled) return;
             isSettled = true;
-            cleanupRazorpay();
+            activeRazorpayInstance = null;
             console.log("Payment modal dismissed");
             resolve();
         };
@@ -175,7 +168,7 @@ export async function openRazorpay(
         const handleFailure = (response: any) => {
             if (isSettled) return;
             isSettled = true;
-            cleanupRazorpay();
+            activeRazorpayInstance = null;
             console.error("Payment failed:", response?.error);
             reject(new Error(response?.error?.description || "Payment failed. Please try again."));
         };
@@ -212,7 +205,7 @@ export async function openRazorpay(
 
             razorpay.open();
         } catch (err) {
-            cleanupRazorpay();
+            activeRazorpayInstance = null;
             reject(err);
         }
     });
