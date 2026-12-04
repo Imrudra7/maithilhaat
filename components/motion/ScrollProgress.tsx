@@ -27,7 +27,7 @@ export default function ScrollProgress() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-[80] h-1 overflow-hidden bg-[#2b1710]/10"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[90] h-[2px] overflow-hidden bg-white/[0.04]"
     >
       <div
         className="mh-scroll-progress h-full w-full"

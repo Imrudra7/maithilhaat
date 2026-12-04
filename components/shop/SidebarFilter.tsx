@@ -1,15 +1,16 @@
-// src/components/shop/SidebarFilter.tsx
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { productService } from '@/lib/services/product-service';
-import { CategoryResponse } from '@/types/product';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Loader2, SlidersHorizontal } from 'lucide-react';
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { productService } from "@/lib/services/product-service";
+import { CategoryResponse } from "@/types/product";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Check, SlidersHorizontal } from "lucide-react";
 
 export default function SidebarFilter() {
   const searchParams = useSearchParams();
-  const selectedCategoryId = searchParams.get('categoryId');
+  const selectedCategoryId = searchParams.get("categoryId");
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -28,37 +29,52 @@ export default function SidebarFilter() {
   }, []);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <div className="mb-5 flex items-center gap-2">
-          <SlidersHorizontal className="h-4 w-4 text-primary" />
-          <h3 className="text-sm font-black uppercase tracking-widest text-stone-500">Categories</h3>
+        <div className="mb-3 flex items-center gap-2">
+          <SlidersHorizontal className="h-3.5 w-3.5 text-indigo-400" />
+          <h3 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
+            Categories
+          </h3>
         </div>
-        {loading ? <Loader2 className="animate-spin text-primary" /> : (
-          <div className="space-y-3">
+
+        {loading ? (
+          <div className="space-y-2">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <Skeleton key={index} className="h-10 w-full rounded-lg" />
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-1.5">
             <Link
               href="/shop"
-              className={`mh-tab-option mh-press flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors hover:bg-[#fff8e7]/70 ${!selectedCategoryId ? 'border-primary/15 bg-primary/10 text-primary' : 'border-transparent bg-white/20'}`}
-              data-active={!selectedCategoryId}
+              className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                !selectedCategoryId
+                  ? "border-indigo-500/35 bg-indigo-500/15 text-indigo-200"
+                  : "border-transparent bg-zinc-900/50 text-zinc-400 hover:border-white/10 hover:bg-zinc-900 hover:text-zinc-100"
+              }`}
             >
-              <Checkbox id="all-products" checked={!selectedCategoryId} />
-              <label htmlFor="all-products" className="text-sm font-bold text-stone-600 cursor-pointer hover:text-primary transition-colors">
-                All Products
-              </label>
+              <span>All Products</span>
+              {!selectedCategoryId && <Check className="h-3.5 w-3.5 text-indigo-400" />}
             </Link>
-            {categories.map(cat => (
-              <Link
-                key={cat.id}
-                href={`/shop?categoryId=${cat.id}`}
-                className={`mh-tab-option mh-press flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors hover:bg-[#fff8e7]/70 ${selectedCategoryId === cat.id ? 'border-primary/15 bg-primary/10 text-primary' : 'border-transparent bg-white/20'}`}
-                data-active={selectedCategoryId === cat.id}
-              >
-                <Checkbox id={cat.id} checked={selectedCategoryId === cat.id} />
-                <label htmlFor={cat.id} className="text-sm font-bold text-stone-600 cursor-pointer hover:text-primary transition-colors">
-                  {cat.name}
-                </label>
-              </Link>
-            ))}
+
+            {categories.map((cat) => {
+              const active = selectedCategoryId === cat.id;
+              return (
+                <Link
+                  key={cat.id}
+                  href={`/shop?categoryId=${cat.id}`}
+                  className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? "border-indigo-500/35 bg-indigo-500/15 text-indigo-200"
+                      : "border-transparent bg-zinc-900/50 text-zinc-400 hover:border-white/10 hover:bg-zinc-900 hover:text-zinc-100"
+                  }`}
+                >
+                  <span className="truncate">{cat.name}</span>
+                  {active && <Check className="h-3.5 w-3.5 shrink-0 text-indigo-400" />}
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>

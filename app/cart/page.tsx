@@ -1,12 +1,12 @@
 "use client";
 
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { useEffect, useState } from "react";
 import {
-  BadgeCheck,
   ChevronRight,
   Gift,
+  Loader2,
   LockKeyhole,
   Minus,
   PackageCheck,
@@ -17,350 +17,376 @@ import {
   Trash2,
   Truck,
 } from "lucide-react";
-
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cartService } from "@/lib/services/cart-service";
-import { productService } from "@/lib/services/product-service";
-import { useAuth } from "@/context/AuthContext";
 import { CartItemResponse, CartResponse } from "@/types/cart";
+import { useAuth } from "@/context/AuthContext";
+import { notify } from "@/lib/notify";
 
-const FALLBACK_PRODUCT_IMAGE = "/images/maithil-art-gallery-hero.png";
+const fallbackImage = "/images/maithil-art-gallery-hero.png";
 
 const trustNotes = [
-  { icon: ShieldCheck, title: "Secure checkout", copy: "Encrypted payment flow" },
-  { icon: Truck, title: "Craft-safe delivery", copy: "Packed for handmade pieces" },
-  { icon: BadgeCheck, title: "Artisan verified", copy: "Curated MaithilHaat picks" },
+  {
+    icon: ShieldCheck,
+    title: "Curated Authenticity",
+    copy: "Every artwork is sourced directly from verified Mithila craft clusters.",
+  },
+  {
+    icon: Truck,
+    title: "Insured Craft Transit",
+    copy: "Shock-proof protective wrapping across canvases, textiles & jars.",
+  },
 ];
+
+function formatAmount(value: string | number | undefined) {
+  const num = Number(value ?? 0);
+  return `₹${(Number.isFinite(num) ? num : 0).toLocaleString()}`;
+}
+
+function getCartItemHref(item: CartItemResponse) {
+  const slug = item.productSlug || item.slug;
+  return slug ? `/product/${slug}` : "/shop";
+}
+
+function resolveCartImage(imageUrl: string | Blob | undefined) {
+  if (typeof imageUrl === "string" && imageUrl.trim().length > 0) {
+    return imageUrl;
+  }
+  return fallbackImage;
+}
+
+function CartSkeleton() {
+  return (
+    <main className="min-h-screen bg-[#09090b] py-8 md:py-10">
+      <div className="container mx-auto max-w-6xl px-4">
+        <Skeleton className="mb-6 h-36 w-full rounded-2xl" />
+        <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+          <div className="space-y-4">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={i}
+                className="flex gap-4 rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-4"
+              >
+                <Skeleton className="h-24 w-24 shrink-0 rounded-xl sm:h-28 sm:w-28" />
+                <div className="flex flex-1 flex-col justify-between py-1">
+                  <div className="space-y-2">
+                    <Skeleton className="h-5 w-3/5" />
+                    <Skeleton className="h-3.5 w-1/3" />
+                  </div>
+                  <div className="flex items-center justify-between pt-3">
+                    <Skeleton className="h-9 w-28 rounded-xl" />
+                    <Skeleton className="h-6 w-20" />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <Skeleton className="h-[420px] w-full rounded-2xl" />
+        </div>
+      </div>
+    </main>
+  );
+}
 
 export default function CartPage() {
   const router = useRouter();
   const { isLoggedIn, isLoading: authLoading } = useAuth();
+
   const [cart, setCart] = useState<CartResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [productSlugs, setProductSlugs] = useState<Record<string, string>>({});
-
-  const hydrateProductSlugs = async (cartItems: CartItemResponse[]) => {
-    const missingProductIds = Array.from(
-      new Set(
-        cartItems
-          .filter((item) => !(item.slug || item.productSlug))
-          .map((item) => item.productId)
-          .filter((productId) => productId && !productSlugs[productId])
-      )
-    );
-
-    if (missingProductIds.length === 0) return;
-
-    try {
-      const products = await productService.getAllProducts();
-      const neededProductIds = new Set(missingProductIds);
-      const resolvedSlugs = products
-        .filter((product) => neededProductIds.has(product.id) && product.slug)
-        .map((product) => [product.id, product.slug] as const);
-
-      setProductSlugs((current) => ({
-        ...current,
-        ...Object.fromEntries(resolvedSlugs),
-      }));
-    } catch {
-      // Cart remains usable even if product links cannot be hydrated.
-    }
-  };
+  const [initialLoading, setInitialLoading] = useState(true);
+  const [pendingItemIds, setPendingItemIds] = useState<Record<string, boolean>>({});
+  const [isClearing, setIsClearing] = useState(false);
 
   useEffect(() => {
-    if (authLoading) {
-      return;
-    }
+    if (authLoading) return;
 
     if (!isLoggedIn) {
-      router.replace("/login?redirect=/cart&reason=cart");
-      setLoading(false);
+      router.replace("/login?reason=cart&redirect=/cart");
       return;
     }
 
-    const loadCart = async () => {
-      setLoading(true);
+    const fetchCart = async () => {
       try {
-        const response = await cartService.getCart();
-        setCart(response);
-        void hydrateProductSlugs(response.items ?? []);
+        const data = await cartService.getCart();
+        setCart(data);
       } catch (error) {
-        console.error(error);
+        console.error("Failed to fetch cart:", error);
+        notify.error("Could not load your cart");
       } finally {
-        setLoading(false);
+        setInitialLoading(false);
       }
     };
 
-    loadCart();
-    // Initial cart hydration should run once on mount.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    fetchCart();
   }, [authLoading, isLoggedIn, router]);
 
-  const items = cart?.items ?? [];
-  const itemCount = items.reduce((count, item) => count + item.quantity, 0);
-
-  const getProductHref = (item: CartItemResponse) => {
-    const slug = item.slug || item.productSlug || productSlugs[item.productId];
-    return slug ? `/product/${slug}` : undefined;
-  };
-
-  const getProductImage = (item: CartItemResponse) =>
-    typeof item.imageUrl === "string" && item.imageUrl
-      ? item.imageUrl
-      : FALLBACK_PRODUCT_IMAGE;
-
-  const formatAmount = (amount: number) => `Rs ${amount.toLocaleString()}`;
-
-  const updateQuantity = async (cartItemId: string, delta: number) => {
-    setLoading(true);
-    const updatedCart = await cartService.updateCart({
-      cartItemId,
-      method: delta > 0 ? "CART_INCREASE_ITEM" : "CART_DECREASE_ITEM",
-    });
-
-    setCart(updatedCart);
-    void hydrateProductSlugs(updatedCart.items ?? []);
-    setLoading(false);
+  const setItemPending = (cartItemId: string, pending: boolean) => {
+    setPendingItemIds((prev) => ({ ...prev, [cartItemId]: pending }));
   };
 
   const removeItem = async (cartItemId: string) => {
-    setLoading(true);
-    const updatedCart = await cartService.deleteItem({
-      cartItemId,
-    });
-
-    setCart(updatedCart);
-    void hydrateProductSlugs(updatedCart.items ?? []);
-    setLoading(false);
+    if (pendingItemIds[cartItemId]) return;
+    setItemPending(cartItemId, true);
+    try {
+      const updated = await cartService.deleteItem({ cartItemId });
+      setCart(updated);
+    } catch (error) {
+      console.error("Remove item failed:", error);
+      notify.error("Could not remove item from cart");
+    } finally {
+      setItemPending(cartItemId, false);
+    }
   };
 
-  if (loading) {
-    return (
-      <main className="relative min-h-[70vh] overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(90,52,36,0.2),rgba(239,225,197,0.78)_38%,rgba(231,247,240,0.48)),url('/images/mithila-kapra-showcase.png')] bg-cover bg-center" />
-        <div className="container mx-auto flex min-h-[70vh] items-center justify-center px-4">
-          <div className="mh-fade-up relative overflow-hidden rounded-[1.5rem] border border-[#fff2d2]/70 bg-[#f4dfbd]/64 p-8 text-center shadow-[0_30px_100px_-58px_rgba(69,32,15,0.86)] backdrop-blur-2xl">
-            <div className="mh-rang-strip absolute inset-x-0 top-0 h-1.5" />
-            <ShoppingBag className="mh-float-soft mx-auto mb-4 h-9 w-9 text-primary" />
-            <p className="text-sm font-black uppercase tracking-widest text-[#2b1710]">
-              Cart taiyar ho raha hai
-            </p>
-          </div>
-        </div>
-      </main>
-    );
+  const updateQuantity = async (cartItemId: string, delta: number) => {
+    if (pendingItemIds[cartItemId] || !cart) return;
+
+    const currentItem = cart.items.find((item) => item.cartItemId === cartItemId);
+    if (!currentItem) return;
+
+    if (delta < 0 && currentItem.quantity <= 1) {
+      await removeItem(cartItemId);
+      return;
+    }
+
+    setItemPending(cartItemId, true);
+    try {
+      const updated = await cartService.updateCart({
+        cartItemId,
+        quantity: 1,
+        method: delta > 0 ? "INCREASE" : "DECREASE",
+      });
+      setCart(updated);
+    } catch (error) {
+      console.error("Quantity update failed:", error);
+      notify.error("Could not update quantity");
+    } finally {
+      setItemPending(cartItemId, false);
+    }
+  };
+
+  const handleClearCart = async () => {
+    if (isClearing) return;
+    setIsClearing(true);
+    try {
+      const updated = await cartService.clearCart();
+      setCart(updated);
+    } catch (error) {
+      console.error("Clear cart failed:", error);
+      notify.error("Could not clear cart");
+    } finally {
+      setIsClearing(false);
+    }
+  };
+
+  if (authLoading || initialLoading) {
+    return <CartSkeleton />;
   }
 
+  const items = cart?.items ?? [];
   const subtotal = Number(cart?.itemTotalAmount ?? 0);
   const discountedSubtotal = Number(cart?.discountedItemTotalAmount ?? 0);
-  const totalSavings = Math.max(subtotal - discountedSubtotal, 0);
-  const deliveryFee = Number(cart?.deliveryPartnerFee ?? 0);
+  const totalSavings = Math.max(0, subtotal - discountedSubtotal);
   const handlingFee = Number(cart?.handlingFee ?? 0);
+  const deliveryFee = Number(cart?.deliveryPartnerFee ?? 0);
   const platformFee = Number(cart?.platformFee ?? 0);
   const totalAmount = Number(cart?.toPay ?? 0);
 
   return (
-    <main className="relative overflow-hidden pb-12">
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(43,23,16,0.18),rgba(239,225,197,0.82)_28%,rgba(255,248,231,0.82)_68%,rgba(231,247,240,0.46)),url('/images/mithila-kapra-showcase.png')] bg-cover bg-center opacity-95" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_1px_1px,rgba(69,32,15,0.12)_1px,transparent_0)] bg-[length:24px_24px]" />
-
-      <div className="container mx-auto px-4 py-6 md:py-10">
-        <section className="mh-fade-up relative mb-6 overflow-hidden rounded-[1.5rem] border border-white/40 bg-[#2b1710]/88 p-5 text-white shadow-[0_32px_100px_-55px_rgba(43,23,16,0.9)] backdrop-blur-xl sm:rounded-[2rem] md:p-8">
-          <div className="mh-rang-strip absolute inset-x-0 top-0 h-1.5" />
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(43,23,16,0.4),rgba(43,23,16,0.9)),url('/images/maithil-art-gallery-hero.png')] bg-cover bg-center opacity-55" />
-          <div className="relative grid gap-6 lg:grid-cols-[1fr_360px] lg:items-end">
-            <div className="max-w-2xl">
-              <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-white/18 bg-white/12 px-4 py-2 text-xs font-black uppercase tracking-widest text-amber-100 backdrop-blur">
-                <Sparkles className="h-4 w-4 text-amber-200" />
-                <span className="truncate">MaithilHaat collection bag</span>
+    <main className="min-h-screen bg-[#09090b] py-5 pb-28 sm:py-10 lg:pb-12">
+      <div className="container mx-auto max-w-6xl space-y-5 px-3 sm:space-y-6 sm:px-4">
+        {/* Header Banner */}
+        <section className="mh-surface-elevated relative overflow-hidden rounded-2xl p-5 sm:p-7">
+          <div className="mh-accent-line absolute inset-x-0 top-0 h-px" />
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
+                <Sparkles className="h-3.5 w-3.5" />
+                Collector Bag
               </div>
-              <h1 className="text-3xl font-black leading-tight tracking-tight sm:text-4xl md:text-5xl">
-                Apan pasandida kala checkout ke liye taiyar.
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-4xl">
+                Review your selections
               </h1>
-              <p className="mt-4 max-w-xl text-sm font-bold leading-7 text-stone-200 sm:text-base">
-                Review your handmade picks, adjust quantities, and move ahead with a clean secure checkout.
+              <p className="mt-1.5 text-sm text-zinc-400">
+                Instant live updates—adjust quantities without page reloads before proceeding to checkout.
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              <div className="mh-card-hover rounded-2xl border border-white/15 bg-white/14 p-4 backdrop-blur-xl">
-                <p className="text-2xl font-black">{items.length}</p>
-                <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-stone-300">
-                  Products
-                </p>
-              </div>
-              <div className="mh-card-hover rounded-2xl border border-white/15 bg-white/14 p-4 backdrop-blur-xl">
-                <p className="text-2xl font-black">{itemCount}</p>
-                <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-stone-300">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl border border-white/[0.08] bg-zinc-900/70 px-4 py-2.5 text-right">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                   Pieces
                 </p>
-              </div>
-              <div className="mh-card-hover rounded-2xl border border-white/15 bg-white/14 p-4 backdrop-blur-xl">
-                <p className="text-2xl font-black">
-                  {totalSavings > 0 ? formatAmount(totalSavings) : "0"}
-                </p>
-                <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-stone-300">
-                  Savings
+                <p className="mh-num font-mono text-lg font-semibold text-white">
+                  {items.length}
                 </p>
               </div>
+              {items.length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClearCart}
+                  disabled={isClearing}
+                  className="border-red-500/25 text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                >
+                  {isClearing ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-3.5 w-3.5" />
+                  )}
+                  Clear Bag
+                </Button>
+              )}
             </div>
           </div>
         </section>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-8">
-          <section className="space-y-4">
-            {items.length > 0 && (
-              <div className="mh-scroll-reveal flex flex-col gap-3 rounded-[1.35rem] border border-[#fff2d2]/70 bg-[#fff8e7]/62 p-4 shadow-[0_20px_70px_-50px_rgba(69,32,15,0.65)] backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-xs font-black uppercase tracking-widest text-primary">
-                    Review pieces
-                  </p>
-                  <h2 className="mt-1 text-2xl font-black text-[#2b1710]">
-                    Your cart items
-                  </h2>
-                </div>
-                <Button asChild variant="outline" className="mh-press rounded-2xl border-2 bg-white/58 font-black">
-                  <Link href="/shop">
-                    Continue shopping
-                    <ChevronRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              </div>
-            )}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+          {/* Left: Cart Items List */}
+          <section className="space-y-3">
+            {items.map((item) => {
+              const isBusy = Boolean(pendingItemIds[item.cartItemId]);
+              const itemHref = getCartItemHref(item);
+              const unitPrice = Number(item.unitPrice ?? 0);
+              const discountedPrice = Number(item.discountedPrice ?? unitPrice);
+              const lineTotal = Number(item.value ?? discountedPrice * item.quantity);
+              const lineOriginal = unitPrice * item.quantity;
+              const lineSaving = Math.max(0, lineOriginal - lineTotal);
 
-            <div className="mh-stagger space-y-4">
-              {items.map((item) => {
-                const productHref = getProductHref(item);
-                const itemUnitPrice = Number(item.unitPrice);
-                const itemSalePrice = Number(item.discountedPrice);
-                const lineTotal = itemSalePrice * item.quantity;
-                const lineOriginal = itemUnitPrice * item.quantity;
-                const lineSaving = Math.max(lineOriginal - lineTotal, 0);
-                const productImage = (
-                  <img
-                    src={getProductImage(item)}
-                    alt={item.productName ?? "Cart product"}
-                    className="h-full w-full object-cover transition duration-500 group-hover/product-image:scale-110"
-                  />
-                );
+              return (
+                <article
+                  key={item.cartItemId}
+                  className={`mh-card-hover relative overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-4 backdrop-blur-xl transition-opacity duration-200 ${
+                    isBusy ? "opacity-75" : "opacity-100"
+                  }`}
+                >
+                  <div className="flex flex-col gap-4 sm:flex-row">
+                    <Link
+                      href={itemHref}
+                      className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-zinc-900 sm:h-28 sm:w-28"
+                    >
+                      <img
+                        src={resolveCartImage(item.imageUrl)}
+                        alt={item.productName ?? "Artwork"}
+                        onError={(e) => {
+                          (e.currentTarget as HTMLImageElement).src = fallbackImage;
+                        }}
+                        className="h-full w-full object-cover"
+                      />
+                    </Link>
 
-                return (
-                  <article
-                    key={item.cartItemId}
-                    className="mh-card-hover group relative overflow-hidden rounded-[1.5rem] border border-[#fff2d2]/70 bg-[#fff8e7]/68 p-3 shadow-[0_20px_70px_-48px_rgba(69,32,15,0.78)] backdrop-blur-xl hover:border-amber-200/80 hover:bg-[#fff3d7]/74 sm:p-4"
-                  >
-                    <div className="mh-rang-strip absolute inset-x-0 top-0 h-1 opacity-75" />
-                    <div className="grid gap-4 sm:grid-cols-[132px_minmax(0,1fr)]">
-                      <div className="h-52 overflow-hidden rounded-[1.15rem] border border-white/70 bg-[#2b1710]/10 sm:h-36">
-                        {productHref ? (
+                    <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
                           <Link
-                            href={productHref}
-                            aria-label={`View ${item.productName ?? "product"}`}
-                            className="group/product-image block h-full w-full"
+                            href={itemHref}
+                            className="block truncate text-base font-semibold text-white transition-colors hover:text-indigo-300"
                           >
-                            {productImage}
+                            {item.productName || "Handmade Artwork"}
                           </Link>
-                        ) : (
-                          productImage
-                        )}
-                      </div>
-
-                      <div className="flex min-w-0 flex-col justify-between gap-4">
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-[11px] font-black uppercase tracking-widest text-primary/80">
-                              {item.variantLabel || "Handmade pick"}
-                            </p>
-                            {productHref ? (
-                              <Link
-                                href={productHref}
-                                className="group/product-name mt-1 inline-block"
-                              >
-                                <h3 className="text-xl font-black leading-tight text-[#2b1710] transition-colors duration-300 group-hover/product-name:text-primary">
-                                  <span className="bg-[linear-gradient(90deg,#a23a2d,#d08b26,#006b5c)] bg-[length:0_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size,color] duration-500 ease-out group-hover/product-name:bg-[length:100%_2px]">
-                                    {item.productName}
-                                  </span>
-                                </h3>
-                              </Link>
-                            ) : (
-                              <h3 className="mt-1 text-xl font-black leading-tight text-[#2b1710]">
-                                {item.productName}
-                              </h3>
+                          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                            {item.variantLabel && (
+                              <span className="rounded-md border border-white/10 bg-zinc-800/80 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
+                                {item.variantLabel}
+                              </span>
+                            )}
+                            {item.packSize && (
+                              <span className="font-mono text-[11px] text-zinc-500">
+                                {item.packSize} {item.uom}
+                              </span>
                             )}
                           </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => removeItem(item.cartItemId)}
+                          disabled={isBusy}
+                          aria-label={`Remove ${item.productName ?? "item"}`}
+                          className="mh-press flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-zinc-950/70 text-zinc-400 transition-colors hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
+                        >
+                          {isBusy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
+                        {/* Stepper with fixed widths — ZERO horizontal shift */}
+                        <div className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-zinc-950/80 p-1">
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(item.cartItemId, -1)}
+                            disabled={isBusy}
+                            aria-label={`Decrease ${item.productName ?? "product"}`}
+                            className="mh-press flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-zinc-200 transition-colors hover:bg-indigo-500 hover:text-white disabled:opacity-45"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+
+                          <span className="mh-num flex h-8 w-9 items-center justify-center font-mono text-sm font-semibold text-white">
+                            {isBusy ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-400" />
+                            ) : (
+                              item.quantity
+                            )}
+                          </span>
 
                           <button
-                            onClick={() => removeItem(item.cartItemId)}
-                            className="mh-press flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#2b1710]/10 bg-white/62 text-stone-400 shadow-sm backdrop-blur transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600"
-                            aria-label={`Remove ${item.productName ?? "product"}`}
+                            type="button"
+                            onClick={() => updateQuantity(item.cartItemId, 1)}
+                            disabled={isBusy}
+                            aria-label={`Increase ${item.productName ?? "product"}`}
+                            className="mh-press flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-900 text-zinc-200 transition-colors hover:bg-indigo-500 hover:text-white disabled:opacity-45"
                           >
-                            <Trash2 size={18} />
+                            <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
 
-                        <div className="grid gap-3 min-[460px]:grid-cols-[auto_1fr] min-[460px]:items-end">
-                          <div className="flex w-fit items-center gap-2 rounded-2xl border border-[#2b1710]/10 bg-white/58 p-1.5 shadow-inner backdrop-blur-xl">
-                            <button
-                              onClick={() => updateQuantity(item.cartItemId, -1)}
-                              className="mh-press flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff8e7] text-[#2b1710] shadow-sm transition-colors hover:bg-primary hover:text-white"
-                              aria-label={`Decrease ${item.productName ?? "product"}`}
-                            >
-                              <Minus size={16} />
-                            </button>
-                            <span className="min-w-7 text-center text-base font-black text-[#2b1710]">
-                              {item.quantity}
+                        <div className="flex items-baseline gap-2.5 text-right">
+                          {lineSaving > 0 && (
+                            <span className="mh-num rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-300">
+                              Saved {formatAmount(lineSaving)}
                             </span>
-                            <button
-                              onClick={() => updateQuantity(item.cartItemId, 1)}
-                              className="mh-press flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff8e7] text-[#2b1710] shadow-sm transition-colors hover:bg-primary hover:text-white"
-                              aria-label={`Increase ${item.productName ?? "product"}`}
-                            >
-                              <Plus size={16} />
-                            </button>
-                          </div>
-
-                          <div className="flex flex-wrap items-end justify-between gap-2 min-[460px]:justify-end min-[460px]:text-right">
-                            {lineSaving > 0 && (
-                              <span className="rounded-full border border-emerald-700/10 bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-700">
-                                Saved {formatAmount(lineSaving)}
-                              </span>
-                            )}
-                            <div>
-                              <p className="text-xl font-black text-[#2b1710]">
-                                {formatAmount(lineTotal)}
+                          )}
+                          <div>
+                            <p className="mh-num font-mono text-lg font-semibold text-white">
+                              {formatAmount(lineTotal)}
+                            </p>
+                            {unitPrice > discountedPrice && (
+                              <p className="mh-num font-mono text-xs text-zinc-500 line-through">
+                                {formatAmount(lineOriginal)}
                               </p>
-                              {itemUnitPrice > itemSalePrice && (
-                                <p className="text-xs font-bold text-stone-400 line-through">
-                                  {formatAmount(lineOriginal)}
-                                </p>
-                              )}
-                            </div>
+                            )}
                           </div>
                         </div>
                       </div>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
+                  </div>
+                </article>
+              );
+            })}
 
             {items.length === 0 && (
-              <section className="mh-fade-up relative overflow-hidden rounded-[1.5rem] border border-[#fff2d2]/70 bg-[#f4dfbd]/58 p-6 text-center shadow-[0_30px_100px_-58px_rgba(69,32,15,0.78)] backdrop-blur-2xl sm:rounded-[2rem] sm:p-10">
-                <div className="mh-rang-strip absolute inset-x-0 top-0 h-1.5" />
-                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[1.5rem] border border-white/70 bg-white/54 text-primary shadow-inner">
-                  <ShoppingBag className="h-9 w-9" />
+              <section className="flex min-h-[340px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/12 bg-zinc-900/40 px-6 py-12 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-300">
+                  <ShoppingBag className="h-6 w-6" />
                 </div>
-                <h2 className="mt-6 text-3xl font-black text-[#2b1710]">
-                  Cart abhi khaali hai
+                <h2 className="mt-5 text-2xl font-semibold text-white">
+                  Your bag is currently empty
                 </h2>
-                <p className="mx-auto mt-3 max-w-md text-sm font-bold leading-6 text-stone-600">
-                  Paintings, kapra, decor aur festive pieces add karke apna MaithilHaat collection shuru kariye.
+                <p className="mt-2 max-w-md text-sm text-zinc-400">
+                  Explore Madhubani paintings, Maithili weaves, and regional delicacies to start building your order.
                 </p>
-                <Button asChild className="mh-press mh-shine mt-7 h-12 rounded-2xl px-6 font-black">
+                <Button asChild size="lg" className="mt-6 rounded-xl">
                   <Link href="/shop">
-                    Shop collection
+                    Explore Catalog
                     <ChevronRight className="h-4 w-4" />
                   </Link>
                 </Button>
@@ -368,117 +394,133 @@ export default function CartPage() {
             )}
           </section>
 
-          <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
-            <Card className="mh-fade-up-delay-1 relative overflow-hidden rounded-[1.5rem] border border-white/20 bg-[#2b1710]/90 p-5 text-white shadow-[0_30px_100px_-58px_rgba(43,23,16,0.95)] backdrop-blur-2xl">
-              <div className="mh-rang-strip absolute inset-x-0 top-0 h-1.5" />
-              <div className="mb-6 flex items-center justify-between gap-3">
+          {/* Right: Summary Rail */}
+          <aside className="space-y-4 lg:sticky lg:top-24">
+            <Card className="mh-surface-elevated relative overflow-hidden p-5 sm:p-6">
+              <div className="mh-accent-line absolute inset-x-0 top-0 h-px" />
+
+              <div className="mb-5 flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-widest text-amber-100">
-                    Order details
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-indigo-400">
+                    Order Summary
                   </p>
-                  <h2 className="mt-1 text-2xl font-black">To pay</h2>
+                  <h2 className="mt-1 text-xl font-semibold text-white">
+                    Breakdown
+                  </h2>
                 </div>
-                <div className="mh-icon-glow flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/12">
-                  <PackageCheck className="h-6 w-6 text-amber-100" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-indigo-300">
+                  <PackageCheck className="h-5 w-5" />
                 </div>
               </div>
 
-              <div className="space-y-3 text-sm font-bold">
-                <div className="flex justify-between gap-4 text-stone-300">
-                  <span>Subtotal</span>
-                  <span>{formatAmount(subtotal)}</span>
+              <div className="space-y-3 text-sm">
+                <div className="flex justify-between text-zinc-400">
+                  <span>Item Subtotal</span>
+                  <span className="mh-num font-mono text-zinc-200">
+                    {formatAmount(subtotal)}
+                  </span>
                 </div>
-                <div className="flex justify-between gap-4 text-emerald-300">
-                  <span>Total savings</span>
-                  <span>- {formatAmount(totalSavings)}</span>
+                <div className="flex justify-between text-emerald-400">
+                  <span>Collector Savings</span>
+                  <span className="mh-num font-mono">- {formatAmount(totalSavings)}</span>
                 </div>
-                <div className="flex justify-between gap-4 text-stone-300">
-                  <span>Handling fee</span>
-                  <span>{formatAmount(handlingFee)}</span>
+                <div className="flex justify-between text-zinc-400">
+                  <span>Handling Fee</span>
+                  <span className="mh-num font-mono text-zinc-200">
+                    {formatAmount(handlingFee)}
+                  </span>
                 </div>
-                <div className="flex justify-between gap-4 text-stone-300">
-                  <span>Delivery fee</span>
-                  <span>{formatAmount(deliveryFee)}</span>
+                <div className="flex justify-between text-zinc-400">
+                  <span>Delivery Fee</span>
+                  <span className="mh-num font-mono text-zinc-200">
+                    {formatAmount(deliveryFee)}
+                  </span>
                 </div>
-                <div className="flex justify-between gap-4 text-stone-300">
-                  <span>Platform fee</span>
-                  <span>{formatAmount(platformFee)}</span>
+                <div className="flex justify-between text-zinc-400">
+                  <span>Platform Fee</span>
+                  <span className="mh-num font-mono text-zinc-200">
+                    {formatAmount(platformFee)}
+                  </span>
                 </div>
 
-                <Separator className="bg-white/12" />
+                <Separator className="my-2 bg-white/[0.08]" />
 
-                <div className="flex items-end justify-between gap-4 pt-1">
-                  <span className="text-lg font-black">Payable</span>
-                  <span className="text-3xl font-black">
+                <div className="flex items-baseline justify-between pt-1">
+                  <span className="text-base font-semibold text-white">
+                    Total Payable
+                  </span>
+                  <span className="mh-num font-mono text-2xl font-semibold text-white">
                     {formatAmount(totalAmount)}
                   </span>
                 </div>
               </div>
 
               {items.length > 0 ? (
-                <Button
-                  asChild
-                  className="mh-press mh-shine mt-7 h-14 w-full rounded-2xl text-base font-black"
-                >
+                <Button asChild size="lg" className="mt-6 h-12 w-full rounded-xl">
                   <Link href="/checkout">
-                    Checkout now
-                    <ChevronRight size={20} />
+                    Proceed to Checkout
+                    <ChevronRight className="h-4 w-4" />
                   </Link>
                 </Button>
               ) : (
-                <Button
-                  disabled
-                  className="mt-7 h-14 w-full rounded-2xl text-base font-black"
-                >
+                <Button disabled size="lg" className="mt-6 h-12 w-full rounded-xl">
                   Add items to checkout
                 </Button>
               )}
             </Card>
 
-            <div className="mh-card-hover relative overflow-hidden rounded-[1.35rem] border border-[#fff2d2]/70 bg-[#fff8e7]/64 p-4 shadow-sm backdrop-blur-xl">
-              <div className="mh-rang-strip absolute inset-x-0 top-0 h-1 opacity-70" />
-              <div className="mb-4 flex items-center gap-3">
-                <Gift className="mh-icon-glow h-5 w-5 text-primary" />
-                <div>
-                  <p className="text-sm font-black text-[#2b1710]">
-                    Handmade care note
-                  </p>
-                  <p className="text-xs font-bold text-stone-500">
-                    Fragile aur textile items carefully packed honge.
-                  </p>
-                </div>
+            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-4 space-y-3">
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
+                <Gift className="h-4 w-4 text-indigo-400" />
+                Atelier Care Guarantee
               </div>
-              <div className="grid gap-3">
-                {trustNotes.map((note) => (
-                  <div
-                    key={note.title}
-                    className="flex gap-3 rounded-2xl border border-white/65 bg-white/48 p-3"
-                  >
-                    <note.icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                    <div>
-                      <p className="text-sm font-black text-[#2b1710]">
-                        {note.title}
-                      </p>
-                      <p className="text-xs font-bold text-stone-500">
-                        {note.copy}
-                      </p>
-                    </div>
+              {trustNotes.map((note) => (
+                <div
+                  key={note.title}
+                  className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-zinc-950/60 p-3"
+                >
+                  <note.icon className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
+                  <div>
+                    <p className="text-xs font-semibold text-zinc-200">{note.title}</p>
+                    <p className="mt-0.5 text-[11px] leading-4 text-zinc-500">
+                      {note.copy}
+                    </p>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
 
-            <div className="mh-card-hover rounded-[1.35rem] border border-[#fff2d2]/70 bg-white/54 p-4 shadow-sm backdrop-blur-xl">
-              <div className="flex items-start gap-3">
-                <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <p className="text-xs font-bold leading-5 text-stone-600">
-                  Payment, address aur order data secure flow se process hoga before final confirmation.
-                </p>
-              </div>
+            <div className="flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-zinc-900/45 p-4 text-xs leading-5 text-zinc-400">
+              <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              <span>
+                End-to-end encrypted checkout with verified UPI, Razorpay cards, and Cash on Delivery.
+              </span>
             </div>
           </aside>
         </div>
       </div>
+
+      {/* Smartphone Sticky Checkout Dock */}
+      {items.length > 0 && (
+        <div className="fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-30 border-t border-white/[0.1] bg-[#09090b]/95 px-3 py-2.5 backdrop-blur-2xl lg:hidden">
+          <div className="container mx-auto flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                Total ({items.length} {items.length === 1 ? "item" : "items"})
+              </p>
+              <p className="mh-num font-mono text-lg font-semibold text-white">
+                {formatAmount(totalAmount)}
+              </p>
+            </div>
+            <Button asChild className="mh-shine h-11 shrink-0 rounded-xl px-5 text-xs font-semibold">
+              <Link href="/checkout">
+                Checkout Now
+                <ChevronRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

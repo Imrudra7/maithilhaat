@@ -1,217 +1,273 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import Image from 'next/image';
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
 import { notify } from "@/lib/notify";
-
 import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { authService } from '@/lib/services/auth-service';
-import { Eye, EyeOff, Loader2, LockKeyhole, Mail, UserPlus, UserRound } from 'lucide-react';
+import { authService } from "@/lib/services/auth-service";
+import {
+  Eye,
+  EyeOff,
+  Loader2,
+  LockKeyhole,
+  Mail,
+  Sparkles,
+  UserPlus,
+  UserRound,
+} from "lucide-react";
 
 const registerSchema = z.object({
-    fullName: z.string().min(2, "Pura naam likho bhai"),
-    email: z.string().email("Sahi email chahiye"),
-    password: z.string().min(8, "Kam se kam 8 chars ka password"),
-    termsAccepted: z.boolean().refine(val => val === true, "Terms manzoor karni hogi"),
+  fullName: z.string().min(2, "Please enter your full name"),
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  termsAccepted: z
+    .boolean()
+    .refine((val) => val === true, "Please accept Terms & Conditions"),
 });
 
 function getErrorMessage(error: unknown, fallback: string) {
-    if (error && typeof error === 'object' && 'response' in error) {
-        const response = (error as { response?: { data?: { message?: string } } }).response;
-        return response?.data?.message || fallback;
-    }
-
-    return fallback;
+  if (error && typeof error === "object" && "response" in error) {
+    const response = (error as { response?: { data?: { message?: string } } }).response;
+    return response?.data?.message || fallback;
+  }
+  return fallback;
 }
 
 export default function RegisterPage() {
-    const router = useRouter();
-    const [isLoading, setIsLoading] = useState(false);
-    const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-    const form = useForm<z.infer<typeof registerSchema>>({
-        resolver: zodResolver(registerSchema),
-        defaultValues: { fullName: "", email: "", password: "", termsAccepted: false },
-    });
+  const form = useForm<z.infer<typeof registerSchema>>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { fullName: "", email: "", password: "", termsAccepted: false },
+  });
 
-    async function onSubmit(values: z.infer<typeof registerSchema>) {
-        setIsLoading(true);
-        try {
-            await authService.register(values);
-            notify.success("Badhai ho!", {
-                description: "Account ban gaya hai. Ab login karein.",
-            });
-            router.push('/login');
-        } catch (error: unknown) {
-            notify.error("Registration Fail", {
-                description: getErrorMessage(error, "Kuch toh gadbad hai!"),
-            });
-        } finally {
-            setIsLoading(false);
-        }
+  async function onSubmit(values: z.infer<typeof registerSchema>) {
+    setIsLoading(true);
+    try {
+      await authService.register(values);
+      notify.success("Account created", {
+        description: "Your MaithilHaat account is ready. Please sign in.",
+      });
+      router.push("/login");
+    } catch (error: unknown) {
+      notify.error("Registration failed", {
+        description: getErrorMessage(error, "Something went wrong. Please retry."),
+      });
+    } finally {
+      setIsLoading(false);
     }
+  }
 
-    return (
-        <main className="relative min-h-screen overflow-hidden bg-[#fbf7ef]">
-            <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(67,43,28,0.08),transparent_42%),radial-gradient(circle_at_85%_15%,rgba(30,132,116,0.16),transparent_28%)]" />
+  return (
+    <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-[#09090b]">
+      <div className="mh-grid-bg pointer-events-none absolute inset-0 opacity-60" />
 
-            <div className="relative grid min-h-screen lg:grid-cols-[1.08fr_0.92fr]">
-                <section className="hidden min-h-screen p-5 pr-0 lg:block">
-                    <div className="relative h-[calc(100vh-40px)] min-h-[560px] overflow-hidden rounded-br-[28px] rounded-tr-[28px] border border-white/40 shadow-[0_30px_90px_rgba(43,23,16,0.28)]">
-                        <Image
-                            src="/images/maithil-art-gallery-hero.png"
-                            alt="Maithil art gallery"
-                            fill
-                            priority
-                            sizes="54vw"
-                            className="object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-black/48 via-black/20 to-transparent" />
-                        <div className="absolute bottom-32 left-10 max-w-[520px] text-white xl:bottom-36 xl:left-12">
-                            <p className="text-sm font-semibold uppercase tracking-[0.22em] text-white/75">
-                                Maithil Haat
-                            </p>
-                            <h1 className="mt-3 text-4xl font-black leading-tight tracking-normal xl:text-5xl">
-                                Handmade stories, made yours.
-                            </h1>
-                        </div>
-                    </div>
-                </section>
-
-                <section className="flex min-h-screen items-start justify-center px-5 py-8 sm:px-8 lg:pt-14 xl:pt-16">
-                    <div className="mh-fade-up w-full max-w-[430px]">
-                        <div className="mb-5 text-center lg:text-left">
-                            <Link
-                                href="/"
-                                className="inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.18em] text-[#512f20]"
-                            >
-                                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#512f20] text-base text-white">
-                                    MH
-                                </span>
-                                Maithil Haat
-                            </Link>
-                            <h1 className="mt-5 text-3xl font-black tracking-normal text-[#261911] sm:text-4xl">
-                                Create account
-                            </h1>
-                            <p className="mt-2 text-sm font-medium text-[#7a685d]">
-                                Apna naya account banayein
-                            </p>
-                        </div>
-
-                        <div
-                            className="border border-[#eadfce] bg-white/92 p-5 shadow-[0_24px_70px_rgba(73,45,24,0.16)] backdrop-blur sm:p-6"
-                            style={{ borderRadius: 8 }}
-                        >
-                            <Form {...form}>
-                                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                                    <FormField control={form.control} name="fullName" render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel className="text-sm font-bold text-[#38261b]">Full Name</FormLabel>
-                                            <FormControl>
-                                                <div className="relative">
-                                                    <UserRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9b8172]" />
-                                                    <Input
-                                                        placeholder="John Doe"
-                                                        autoComplete="name"
-                                                        {...field}
-                                                        className="h-11 rounded-lg border-[#dfd2c2] bg-[#fffbf5] pl-10 font-medium focus-visible:ring-[#7b4a32]"
-                                                    />
-                                                </div>
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )} />
-
-                                    <FormField control={form.control} name="email" render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel className="text-sm font-bold text-[#38261b]">Email</FormLabel>
-                                            <FormControl>
-                                                <div className="relative">
-                                                    <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9b8172]" />
-                                                    <Input
-                                                        placeholder="name@example.com"
-                                                        autoComplete="email"
-                                                        {...field}
-                                                        className="h-11 rounded-lg border-[#dfd2c2] bg-[#fffbf5] pl-10 font-medium focus-visible:ring-[#7b4a32]"
-                                                    />
-                                                </div>
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )} />
-
-                                    <FormField control={form.control} name="password" render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel className="text-sm font-bold text-[#38261b]">Password</FormLabel>
-                                            <FormControl>
-                                                <div className="relative">
-                                                    <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9b8172]" />
-                                                    <Input
-                                                        type={showPassword ? "text" : "password"}
-                                                        autoComplete="new-password"
-                                                        {...field}
-                                                        className="h-11 rounded-lg border-[#dfd2c2] bg-[#fffbf5] pl-10 pr-11 font-medium focus-visible:ring-[#7b4a32]"
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setShowPassword((value) => !value)}
-                                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8c7465] transition hover:text-[#512f20]"
-                                                        aria-label={showPassword ? "Hide password" : "Show password"}
-                                                    >
-                                                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                                                    </button>
-                                                </div>
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )} />
-
-                                    <FormField control={form.control} name="termsAccepted" render={({ field }) => (
-                                        <FormItem className="flex items-start space-x-3 space-y-0 rounded-lg border border-[#eadfce] bg-[#fffbf5] p-3.5">
-                                            <FormControl>
-                                                <Checkbox checked={field.value} onCheckedChange={field.onChange} />
-                                            </FormControl>
-                                            <FormLabel className="cursor-pointer text-sm font-semibold leading-5 text-[#5b4639]">
-                                                Terms and Conditions manzoor hain
-                                            </FormLabel>
-                                        </FormItem>
-                                    )} />
-
-                                    <Button
-                                        type="submit"
-                                        className="mh-press h-11 w-full rounded-lg bg-[#5c3524] text-base font-black shadow-[0_14px_28px_rgba(92,53,36,0.24)] hover:bg-[#452719]"
-                                        disabled={isLoading}
-                                    >
-                                        {isLoading ? (
-                                            <Loader2 className="h-5 w-5 animate-spin" />
-                                        ) : (
-                                            <>
-                                                <UserPlus className="mr-2 h-5 w-5" />
-                                                Register
-                                            </>
-                                        )}
-                                    </Button>
-                                </form>
-                            </Form>
-                        </div>
-
-                        <p className="mt-4 text-center text-sm font-semibold text-[#7a685d]">
-                            Pehle se account hai?{" "}
-                            <Link href="/login" className="font-black text-[#512f20] underline underline-offset-4">
-                                Login
-                            </Link>
-                        </p>
-                    </div>
-                </section>
+      <div className="relative grid min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_0.95fr]">
+        <section className="hidden p-5 pr-0 lg:block">
+          <div className="relative h-full min-h-[560px] overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
+            <Image
+              src="/images/maithil-art-gallery-hero.png"
+              alt="Maithil art gallery"
+              fill
+              priority
+              sizes="52vw"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/35 to-zinc-950/20" />
+            <div className="absolute bottom-10 left-10 right-10 max-w-md space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-zinc-950/75 px-3 py-1 text-xs text-zinc-200 backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
+                Collector Membership
+              </div>
+              <h1 className="text-3xl font-semibold leading-tight text-white xl:text-4xl">
+                Curate authentic Mithila craft for your home.
+              </h1>
+              <p className="text-sm text-zinc-300">
+                Create a free account to manage delivery addresses, shortlist artworks, and track insured shipments.
+              </p>
             </div>
-        </main>
-    );
+          </div>
+        </section>
+
+        <section className="flex items-center justify-center px-5 py-10 sm:px-8">
+          <div className="w-full max-w-[430px] space-y-6">
+            <div className="space-y-2 text-center lg:text-left">
+              <Link href="/" className="inline-flex items-center gap-2.5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-400/30 bg-gradient-to-br from-indigo-500 to-violet-600 font-mono text-xs font-bold text-white">
+                  MH
+                </span>
+                <span className="text-sm font-semibold text-white">MaithilHaat</span>
+              </Link>
+              <h2 className="pt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                Create your account
+              </h2>
+              <p className="text-sm text-zinc-400">
+                Join the Mithila artisan storefront in seconds
+              </p>
+            </div>
+
+            <div className="mh-surface-elevated relative overflow-hidden rounded-2xl p-6">
+              <div className="mh-accent-line absolute inset-x-0 top-0 h-px" />
+
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="fullName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium text-zinc-300">
+                          Full Name
+                        </FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <UserRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                            <Input
+                              placeholder="Aarav Jha"
+                              autoComplete="name"
+                              {...field}
+                              className="h-11 pl-10"
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium text-zinc-300">
+                          Email Address
+                        </FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                            <Input
+                              placeholder="name@example.com"
+                              autoComplete="email"
+                              {...field}
+                              className="h-11 pl-10"
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-xs font-medium text-zinc-300">
+                          Password
+                        </FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                            <Input
+                              type={showPassword ? "text" : "password"}
+                              placeholder="Minimum 8 characters"
+                              autoComplete="new-password"
+                              {...field}
+                              className="h-11 pl-10 pr-10"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword((value) => !value)}
+                              className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-white/5 hover:text-white"
+                              aria-label={showPassword ? "Hide password" : "Show password"}
+                            >
+                              {showPassword ? (
+                                <EyeOff className="h-4 w-4" />
+                              ) : (
+                                <Eye className="h-4 w-4" />
+                              )}
+                            </button>
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="termsAccepted"
+                    render={({ field }) => (
+                      <FormItem className="flex items-start space-x-3 space-y-0 rounded-xl border border-white/[0.08] bg-zinc-950/60 p-3.5">
+                        <FormControl>
+                          <Checkbox
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                        <div className="space-y-1">
+                          <FormLabel className="cursor-pointer text-xs font-normal leading-5 text-zinc-300">
+                            I agree to MaithilHaat Terms of Service &amp; Privacy Policy
+                          </FormLabel>
+                          <FormMessage />
+                        </div>
+                      </FormItem>
+                    )}
+                  />
+
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="h-11 w-full rounded-xl font-semibold"
+                    disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Creating account...
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="h-4 w-4" />
+                        Register Account
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </Form>
+            </div>
+
+            <p className="text-center text-sm text-zinc-400">
+              Already have an account?{" "}
+              <Link
+                href="/login"
+                className="font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
+              >
+                Sign in
+              </Link>
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
 }

@@ -1,68 +1,107 @@
-// src/components/navigation/Footer.tsx
-import Link from 'next/link';
-import { HeartHandshake, Instagram, Mail, MapPin, Palette } from 'lucide-react';
+import Link from "next/link";
+import { ArrowUpRight, ShieldCheck } from "lucide-react";
+
+const shopLinks = [
+  { href: "/shop", label: "All Artworks" },
+  { href: "/wishlist", label: "Saved Wishlist" },
+  { href: "/cart", label: "Shopping Bag" },
+];
+
+const accountLinks = [
+  { href: "/orders", label: "Track Orders" },
+  { href: "/profile", label: "Collector Profile" },
+  { href: "/login", label: "Sign In" },
+  { href: "/register", label: "Create Account" },
+];
 
 export default function Footer() {
-    return (
-        <footer className="relative mt-12 overflow-hidden border-t border-stone-200 bg-[#241711] text-stone-100">
-            <div className="mh-rang-strip absolute inset-x-0 top-0 h-1" />
-            <div className="container mx-auto px-4 py-14">
-                <div className="grid grid-cols-1 gap-10 md:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
-                    <div className="space-y-5">
-                        <Link href="/" className="group inline-flex items-center gap-3">
-                            <span className="mh-icon-glow flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-primary">
-                                <Palette className="h-5 w-5" />
-                            </span>
-                            <span>
-                                <span className="block text-2xl font-black tracking-tight">MaithilHaat</span>
-                                <span className="block text-[10px] font-black uppercase tracking-[0.24em] text-stone-400">Artisan marketplace</span>
-                            </span>
-                        </Link>
-                        <p className="max-w-sm text-sm font-medium leading-7 text-stone-300">
-                            A curated space for Mithila paintings, handloom, decor, and everyday objects shaped by artists and craft families.
-                        </p>
-                    </div>
+  return (
+    <footer className="relative mt-auto border-t border-white/[0.08] bg-[#070709] text-zinc-400">
+      <div className="mh-accent-line h-px w-full opacity-60" />
 
-                    <div>
-                        <h4 className="museum-label mb-5 text-stone-400">Collect</h4>
-                        <ul className="space-y-3 text-sm font-bold text-stone-300">
-                            <li><Link href="/shop" className="transition-colors hover:text-white hover:underline hover:underline-offset-4">Original paintings</Link></li>
-                            <li><Link href="/shop" className="transition-colors hover:text-white hover:underline hover:underline-offset-4">Handloom pieces</Link></li>
-                            <li><Link href="/shop" className="transition-colors hover:text-white hover:underline hover:underline-offset-4">Home decor</Link></li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        <h4 className="museum-label mb-5 text-stone-400">Care</h4>
-                        <ul className="space-y-3 text-sm font-bold text-stone-300">
-                            <li><Link href="/orders" className="transition-colors hover:text-white hover:underline hover:underline-offset-4">Track order</Link></li>
-                            <li><Link href="/cart" className="transition-colors hover:text-white hover:underline hover:underline-offset-4">Shopping bag</Link></li>
-                            <li><Link href="/profile" className="transition-colors hover:text-white hover:underline hover:underline-offset-4">My profile</Link></li>
-                        </ul>
-                    </div>
-
-                    <div className="space-y-4">
-                        <h4 className="museum-label text-stone-400">Stay Close</h4>
-                        <div className="space-y-3 text-sm font-bold text-stone-300">
-                            <p className="flex items-center gap-3"><MapPin className="h-4 w-4 text-amber-300" /> Bihar, India</p>
-                            <p className="flex items-center gap-3"><Mail className="h-4 w-4 text-emerald-300" /> support@maithilhaat.in</p>
-                            <p className="flex items-center gap-3"><HeartHandshake className="h-4 w-4 text-rose-300" /> Made with artisan-first values</p>
-                        </div>
-                        <Link href="/" className="mh-press inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-white/10 bg-white/5 transition-colors hover:bg-white hover:text-[#241711]">
-                            <Instagram className="h-4 w-4" />
-                        </Link>
-                    </div>
-                </div>
-
-                <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-7 text-[11px] font-black uppercase tracking-widest text-stone-500 md:flex-row md:items-center md:justify-between">
-                    <p>Copyright 2026 MaithilHaat. All rights reserved.</p>
-                    <div className="flex gap-5">
-                        <span>Privacy</span>
-                        <span>Terms</span>
-                        <span>Craft policy</span>
-                    </div>
-                </div>
+      <div className="container mx-auto px-4 py-12 md:py-14">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+          {/* Brand Column */}
+          <div className="space-y-4">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-400/30 bg-gradient-to-br from-indigo-500 to-violet-600 font-mono text-xs font-bold text-white">
+                MH
+              </span>
+              <span className="text-base font-semibold tracking-tight text-white">
+                Maithil<span className="text-indigo-400">Haat</span>
+              </span>
+            </Link>
+            <p className="max-w-xs text-sm leading-6 text-zinc-400">
+              Curated Madhubani paintings, Sikki craft, Maithili handloom, and artisan delicacies delivered with craft provenance.
+            </p>
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-zinc-900/70 px-3 py-1 text-xs text-zinc-300">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              100% Artisan Verified
             </div>
-        </footer>
-    );
+          </div>
+
+          {/* Storefront */}
+          <div className="space-y-3">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
+              Storefront
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              {shopLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex items-center gap-1 text-zinc-400 transition-colors hover:text-white"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Account */}
+          <div className="space-y-3">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
+              Collector Account
+            </h3>
+            <ul className="space-y-2.5 text-sm">
+              {accountLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="inline-flex items-center gap-1 text-zinc-400 transition-colors hover:text-white"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Origin & Support */}
+          <div className="space-y-3">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
+              Studio &amp; Support
+            </h3>
+            <div className="rounded-xl border border-white/[0.08] bg-zinc-900/50 p-4 text-xs leading-6">
+              <p className="font-medium text-zinc-200">Darbhanga &amp; Madhubani Hub</p>
+              <p className="text-zinc-400">Bihar, India — 846004</p>
+              <p className="mt-2 font-mono text-indigo-300">support@maithilhaat.in</p>
+              <Link
+                href="/shop"
+                className="mt-3 inline-flex items-center gap-1 font-medium text-white hover:text-indigo-300"
+              >
+                Browse latest drop <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-white/[0.06] pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center">
+          <p>© {new Date().getFullYear()} MaithilHaat. Crafted for Bihar&apos;s finest folk art.</p>
+          <p className="font-mono text-[11px]">UPI · Razorpay · Cash on Delivery</p>
+        </div>
+      </div>
+    </footer>
+  );
 }

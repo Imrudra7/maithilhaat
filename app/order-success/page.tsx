@@ -1,56 +1,64 @@
-// src/app/order-success/page.tsx
-'use client';
+"use client";
 
-import React from 'react';
-import { CheckCircle2, Package, Truck, ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
+import React from "react";
+import { CheckCircle2, Package, Truck, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export default function OrderSuccessPage() {
-    return (
-        <div className="mh-fade-up container mx-auto flex flex-col items-center px-4 py-20 text-center">
-            <div className="mh-float-soft mb-8 flex h-24 w-24 items-center justify-center rounded-full bg-green-100">
-                <CheckCircle2 size={48} className="text-green-600" />
-            </div>
-
-            <h1 className="text-4xl md:text-6xl font-black tracking-tighter mb-4 text-slate-900">
-                Order Confirmed!
-            </h1>
-            <p className="text-slate-500 font-bold text-lg max-w-md mb-10">
-                Bhai, aapka order successfully place ho gaya hai. Hum jaldi hi aapke Maithil Art ko pack karke nikalenge.
-            </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-3xl mb-12">
-                <div className="mh-card-hover p-6 bg-slate-50 rounded-3xl border border-slate-100">
-                    <Package size={24} className="mx-auto mb-3 text-primary" />
-                    <h3 className="font-black text-sm uppercase">Order ID</h3>
-                    <p className="text-slate-500 font-bold text-xs mt-1">#MH-992834</p>
-                </div>
-                <div className="mh-card-hover p-6 bg-slate-50 rounded-3xl border border-slate-100">
-                    <Truck size={24} className="mx-auto mb-3 text-primary" />
-                    <h3 className="font-black text-sm uppercase">Est. Delivery</h3>
-                    <p className="text-slate-500 font-bold text-xs mt-1">Mar 10 - Mar 12</p>
-                </div>
-                <div className="mh-card-hover p-6 bg-slate-50 rounded-3xl border border-slate-100">
-                    <CheckCircle2 size={24} className="mx-auto mb-3 text-primary" />
-                    <h3 className="font-black text-sm uppercase">Payment</h3>
-                    <p className="text-slate-500 font-bold text-xs mt-1">Confirmed (UPI)</p>
-                </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/dashboard/orders">
-                    <Button size="lg" className="mh-press mh-shine rounded-2xl font-black px-8 h-14 shadow-xl shadow-primary/20">
-                        Track My Order
-                    </Button>
-                </Link>
-                <Link href="/shop">
-                    <Button size="lg" variant="outline" className="mh-press rounded-2xl font-black px-8 h-14 border-2">
-                        Continue Shopping
-                        <ArrowRight size={18} className="ml-2" />
-                    </Button>
-                </Link>
-            </div>
+  return (
+    <main className="min-h-[80vh] bg-[#09090b] py-16">
+      <div className="container mx-auto flex max-w-3xl flex-col items-center px-4 text-center">
+        <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400 shadow-[0_0_40px_-10px_rgba(16,185,129,0.5)]">
+          <CheckCircle2 className="h-10 w-10" />
         </div>
-    );
+
+        <p className="font-mono text-xs uppercase tracking-widest text-emerald-400">
+          Transaction Verified
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+          Order Confirmed!
+        </h1>
+        <p className="mt-3 max-w-md text-sm leading-6 text-zinc-400 sm:text-base">
+          Your handcrafted Mithila artwork order has been received and queued for protective studio packaging.
+        </p>
+
+        <div className="my-10 grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-5">
+            <Package className="mx-auto mb-2.5 h-5 w-5 text-indigo-400" />
+            <h3 className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+              Status
+            </h3>
+            <p className="mt-1 text-sm font-semibold text-white">Confirmed</p>
+          </div>
+          <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-5">
+            <Truck className="mx-auto mb-2.5 h-5 w-5 text-indigo-400" />
+            <h3 className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+              Dispatch
+            </h3>
+            <p className="mt-1 text-sm font-semibold text-white">Insured Transit</p>
+          </div>
+          <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-5">
+            <CheckCircle2 className="mx-auto mb-2.5 h-5 w-5 text-emerald-400" />
+            <h3 className="font-mono text-xs uppercase tracking-wider text-zinc-400">
+              Receipt
+            </h3>
+            <p className="mt-1 text-sm font-semibold text-white">Ready in Orders</p>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button asChild size="lg" className="h-11 rounded-xl px-7">
+            <Link href="/orders">Track My Orders</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="h-11 rounded-xl px-7">
+            <Link href="/shop">
+              Continue Exploring
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
+      </div>
+    </main>
+  );
 }

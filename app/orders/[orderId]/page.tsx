@@ -3,318 +3,423 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
-  AlertCircle,
   ArrowLeft,
   BadgeCheck,
   CheckCircle2,
   ChevronRight,
   Clock,
   CreditCard,
-  FileText,
-  HelpCircle,
-  Home,
+  Loader2,
   MapPin,
+  Package,
   PackageCheck,
   Palette,
-  ReceiptText,
+  Pencil,
   RotateCcw,
   ShieldCheck,
   ShoppingBag,
   Truck,
   XCircle,
 } from "lucide-react";
-
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/context/AuthContext";
+import { notify } from "@/lib/notify";
 import { orderService, OrderResponse } from "@/lib/services/order-service";
 
 const fallbackImage = "/images/maithil-art-gallery-hero.png";
 
+const journeySteps = [
+  { key: "PLACED", label: "Order Placed", Icon: ShoppingBag },
+  { key: "PAID", label: "Verified Pay", Icon: CreditCard },
+  { key: "PACKED", label: "Studio Packed", Icon: Package },
+  { key: "SHIPPED", label: "In Transit", Icon: Truck },
+  { key: "DELIVERED", label: "Delivered", Icon: PackageCheck },
+];
+
 const supportCards = [
   {
-    Icon: FileText,
-    title: "Invoice ready",
-    copy: "Order ID, amount aur item snapshot support ke liye ready hai.",
-  },
-  {
     Icon: ShieldCheck,
-    title: "Secure payment",
-    copy: "Payment details MaithilHaat ke secure checkout flow se processed hain.",
+    title: "Protected Artworks",
+    copy: "Covered against transit damage with studio replacement support.",
   },
   {
-    Icon: HelpCircle,
-    title: "Need help?",
-    copy: "Delivery, payment ya artwork care ke liye order reference use karein.",
+    Icon: BadgeCheck,
+    title: "Verified Provenance",
+    copy: "Authenticated Mithila crafts packed cleanly from source.",
+  },
+  {
+    Icon: RotateCcw,
+    title: "Collector Assistance",
+    copy: "Reach out anytime with your Order ID for delivery help.",
   },
 ];
 
-const journeySteps = [
-  { key: "PENDING_PAYMENT", label: "Payment", Icon: CreditCard },
-  { key: "ORDER_CONFIRMED", label: "Confirmed", Icon: CheckCircle2 },
-  { key: "ORDER_PACKED", label: "Packed", Icon: PackageCheck },
-  { key: "ORDER_SHIPPED", label: "Shipped", Icon: Truck },
-  { key: "ORDER_DELIVERED", label: "Delivered", Icon: Home },
-];
+function formatAmount(val: number | undefined) {
+  return `₹${Number(val ?? 0).toLocaleString()}`;
+}
 
-function getStatusMeta(status: string) {
-  switch (status) {
-    case "ORDER_CONFIRMED":
-      return {
-        label: "Confirmed",
-        Icon: CheckCircle2,
-        badge: "bg-emerald-100 text-emerald-700",
-        accent: "text-emerald-600",
-        panel: "bg-emerald-50 border-emerald-100",
-        headline: "Order accepted",
-        copy: "Your MaithilHaat pieces are confirmed and getting ready for careful packing.",
-      };
-    case "ORDER_DELIVERED":
-      return {
-        label: "Delivered",
-        Icon: PackageCheck,
-        badge: "bg-emerald-100 text-emerald-700",
-        accent: "text-emerald-600",
-        panel: "bg-emerald-50 border-emerald-100",
-        headline: "Delivered home",
-        copy: "This handmade collection has reached its new home.",
-      };
-    case "ORDER_PAYMENT_PENDING":
-      return {
-        label: "Payment Pending",
-        Icon: Clock,
-        badge: "bg-emerald-100 text-emerald-700",
-        accent: "text-emerald-600",
-        panel: "bg-emerald-50 border-emerald-100",
-        headline: "Payment pending",
-        copy: "Complete payment to confirm this MaithilHaat order.",
-      };
-    case "FAILED":
-    case "CANCELLED":
-    case "TIMEOUT":
-      return {
-        label: status.replaceAll("_", " "),
-        Icon: XCircle,
-        badge: "bg-red-100 text-red-700",
-        accent: "text-red-600",
-        panel: "bg-red-50 border-red-100",
-        headline: "Order not active",
-        copy: "This order is not moving ahead. You can continue collecting from the shop.",
-      };
-    default:
-      return {
-        label: status.replaceAll("_", " "),
-        Icon: Truck,
-        badge: "bg-emerald-100 text-emerald-700",
-        accent: "text-emerald-600",
-        panel: "bg-emerald-50 border-emerald-100",
-        headline: "Order in progress",
-        copy: "Your order details are available below.",
-      };
+function formatDate(dateStr: string) {
+  try {
+    return new Date(dateStr).toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return dateStr;
   }
 }
 
-function formatDate(date: string) {
-  return new Date(date).toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+function getOrderStatusInfo(status: string) {
+  const s = (status || "").toUpperCase();
+  if (s === "DELIVERED") {
+    return {
+      label: "Delivered",
+      headline: "Delivered to your doorstep",
+      copy: "Your handcrafted Mithila collection has arrived safely.",
+      badge: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
+      Icon: CheckCircle2,
+      journeyIndex: 4,
+    };
+  }
+  if (s === "SHIPPED" || s === "OUT_FOR_DELIVERY") {
+    return {
+      label: s === "SHIPPED" ? "In Transit" : "Out for Delivery",
+      headline: "On its way to you",
+      copy: "Your parcel has left the Mithila hub and is traveling with our carrier.",
+      badge: "border-sky-500/30 bg-sky-500/15 text-sky-300",
+      Icon: Truck,
+      journeyIndex: 3,
+    };
+  }
+  if (s === "PACKED" || s === "PROCESSING") {
+    return {
+      label: "Packing",
+      headline: "Being packed at the studio",
+      copy: "Artisans are carefully wrapping and sealing your pieces for dispatch.",
+      badge: "border-indigo-500/30 bg-indigo-500/15 text-indigo-300",
+      Icon: Package,
+      journeyIndex: 2,
+    };
+  }
+  if (s === "CONFIRMED" || s === "PAID") {
+    return {
+      label: "Confirmed",
+      headline: "Order & payment confirmed",
+      copy: "Your order is confirmed and queued for protective studio packaging.",
+      badge: "border-indigo-500/30 bg-indigo-500/15 text-indigo-300",
+      Icon: CheckCircle2,
+      journeyIndex: 1,
+    };
+  }
+  if (s === "CANCELLED" || s === "FAILED" || s === "PAYMENT_FAILED" || s === "EXPIRED") {
+    return {
+      label: s.replaceAll("_", " "),
+      headline: "Order did not complete",
+      copy: "This order was cancelled or payment could not be verified.",
+      badge: "border-red-500/30 bg-red-500/15 text-red-300",
+      Icon: XCircle,
+      journeyIndex: -1,
+    };
+  }
+  return {
+    label: s.replaceAll("_", " ") || "Pending",
+    headline: "Awaiting payment confirmation",
+    copy: "Your order reservation is ready; complete payment verification to dispatch.",
+    badge: "border-amber-500/30 bg-amber-500/15 text-amber-300",
+    Icon: Clock,
+    journeyIndex: 0,
+  };
 }
 
-function formatAmount(amount: number) {
-  return `Rs ${amount.toLocaleString()}`;
-}
-
-function getJourneyIndex(status: string) {
-  const index = journeySteps.findIndex((step) => step.key === status);
-  if (status === "ORDER_CONFIRMED") return 1;
-  if (["ORDER_FAILED", "ORDER_CANCELLED", "ORDER_TIMEOUT"].includes(status)) return -1;
-  return index >= 0 ? index : 1;
-}
-
-function LoadingState() {
+function OrderDetailSkeleton() {
   return (
-    <main className="relative min-h-[72vh] overflow-hidden">
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(90,52,36,0.18),rgba(239,225,197,0.78)_34%,rgba(231,247,240,0.58)),url('/images/mithila-kapra-showcase.png')] bg-cover bg-center" />
-      <div className="container mx-auto flex min-h-[72vh] items-center justify-center px-4">
-        <section className="mh-fade-up relative w-full max-w-md overflow-hidden rounded-[1.5rem] border border-[#fff2d2]/70 bg-[#f4dfbd]/64 p-8 text-center shadow-[0_30px_100px_-58px_rgba(69,32,15,0.86)] backdrop-blur-2xl">
-          <div className="mh-rang-strip absolute inset-x-0 top-0 h-1.5" />
-          <ReceiptText className="mh-float-soft mx-auto mb-4 h-10 w-10 text-primary" />
-          <h1 className="text-2xl font-black text-[#2b1710]">Order details loading</h1>
-          <p className="mt-2 text-sm font-bold text-stone-600">
-            Your MaithilHaat order snapshot is being prepared.
-          </p>
-        </section>
+    <main className="min-h-screen bg-[#09090b] py-6 sm:py-8">
+      <div className="container mx-auto max-w-6xl space-y-6 px-3 sm:px-4">
+        <Skeleton className="h-52 w-full rounded-2xl" />
+        <Skeleton className="h-36 w-full rounded-2xl" />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+          <Skeleton className="h-80 w-full rounded-2xl" />
+          <Skeleton className="h-80 w-full rounded-2xl" />
+        </div>
       </div>
     </main>
   );
 }
 
 export default function OrderDetailsPage() {
-  const params = useParams();
+  const { orderId } = useParams();
   const router = useRouter();
-  const orderId = params.orderId as string;
+  const { isLoggedIn, isLoading: authLoading } = useAuth();
 
   const [order, setOrder] = useState<OrderResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+
+  const [editingAddress, setEditingAddress] = useState(false);
+  const [savingAddress, setSavingAddress] = useState(false);
+  const [addrFullName, setAddrFullName] = useState("");
+  const [addrPhone, setAddrPhone] = useState("");
+  const [addrLine1, setAddrLine1] = useState("");
+  const [addrCity, setAddrCity] = useState("");
+  const [addrPostalCode, setAddrPostalCode] = useState("");
 
   useEffect(() => {
-    if (!orderId) return;
+    if (authLoading) return;
+    if (!isLoggedIn) {
+      router.replace(`/login?redirect=/orders/${orderId}`);
+      return;
+    }
 
-    const fetchOrderDetails = async () => {
+    const fetchOrder = async () => {
       try {
         setLoading(true);
-        setError(false);
-        const data = await orderService.getOrder(orderId);
+        const data = await orderService.getOrder(String(orderId));
         setOrder(data);
-      } catch {
-        setError(true);
+        setAddrFullName(data.address.fullName ?? "");
+        setAddrPhone(data.address.phoneNumber ?? "");
+        setAddrLine1(data.address.addressLine1 ?? "");
+        setAddrCity(data.address.city ?? "");
+        setAddrPostalCode(data.address.postalCode ?? "");
+      } catch (error) {
+        console.error("Failed to fetch order details:", error);
+        notify.error("Could not load order details");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchOrderDetails();
-  }, [orderId]);
+    if (orderId) fetchOrder();
+  }, [authLoading, isLoggedIn, orderId, router]);
 
   const summary = useMemo(() => {
-    if (!order) {
-      return {
-        totalPieces: 0,
-        savings: 0,
-        subtotal: 0,
-        statusMeta: getStatusMeta(""),
-        placedDate: "",
-        updatedDate: "",
-      };
-    }
+    if (!order) return null;
+    const statusMeta = getOrderStatusInfo(order.status);
+    const totalPieces = order.items.reduce((sum, item) => sum + item.quantity, 0);
+    const subtotal = Number(order.itemTotalAmount ?? 0);
+    const discounted = Number(order.discountedItemTotalAmount ?? subtotal);
+    const savings = Math.max(0, subtotal - discounted);
+    const updatedDate = formatDate(order.updatedAt || order.createdAt);
+    const canModifyOrder = ["PENDING_PAYMENT", "CREATED", "CONFIRMED", "PAID"].includes(
+      (order.status || "").toUpperCase()
+    );
 
-    return {
-      totalPieces: order.items.reduce((sum, item) => sum + item.quantity, 0),
-      savings: Math.max(order.itemTotalAmount - order.discountedItemTotalAmount, 0),
-      subtotal: order.itemTotalAmount,
-      statusMeta: getStatusMeta(order.status),
-      placedDate: formatDate(order.createdAt),
-      updatedDate: formatDate(order.updatedAt || order.createdAt),
-    };
+    return { statusMeta, totalPieces, subtotal, savings, updatedDate, canModifyOrder };
   }, [order]);
 
-  if (loading) {
-    return <LoadingState />;
+  const handleCancelOrder = async () => {
+    if (!order || isCancelling) return;
+    setIsCancelling(true);
+    try {
+      const updated = await orderService.cancelOrder(order.orderId);
+      setOrder(updated);
+      setConfirmCancel(false);
+      notify.success("Order cancelled", {
+        description: "Your order has been cancelled successfully.",
+      });
+    } catch (error) {
+      console.error("Cancel order failed:", error);
+      notify.error("Unable to cancel order", {
+        description: "Orders already in dispatch cannot be cancelled online.",
+      });
+    } finally {
+      setIsCancelling(false);
+    }
+  };
+
+  const handleSaveAddress = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!order || savingAddress) return;
+
+    if (!addrFullName.trim() || !addrLine1.trim() || !addrCity.trim() || !/^\d{6}$/.test(addrPostalCode.trim())) {
+      notify.warning("Please enter valid name, street, city & 6-digit pincode");
+      return;
+    }
+
+    setSavingAddress(true);
+    try {
+      const updated = await orderService.updateAddress(order.orderId, {
+        fullName: addrFullName.trim(),
+        phoneNumber: addrPhone.trim(),
+        addressLine1: addrLine1.trim(),
+        addressLine2: order.address.addressLine2,
+        landmark: order.address.landmark,
+        city: addrCity.trim(),
+        state: order.address.state || "Bihar",
+        country: order.address.country || "India",
+        postalCode: addrPostalCode.trim(),
+      });
+      setOrder(updated);
+      setEditingAddress(false);
+      notify.success("Shipping address updated");
+    } catch (error) {
+      console.error("Address update failed:", error);
+      notify.error("Could not update delivery address");
+    } finally {
+      setSavingAddress(false);
+    }
+  };
+
+  if (authLoading || loading) {
+    return <OrderDetailSkeleton />;
   }
 
-  if (error || !order) {
+  if (!order || !summary) {
     return (
-      <main className="relative min-h-[72vh] overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(90,52,36,0.18),rgba(239,225,197,0.78)_34%,rgba(231,247,240,0.58)),url('/images/mithila-kapra-showcase.png')] bg-cover bg-center" />
-        <div className="container mx-auto flex min-h-[72vh] items-center justify-center px-4 py-14">
-          <section className="mh-fade-up relative w-full max-w-xl overflow-hidden rounded-[1.5rem] border border-red-100 bg-[#fff8e7]/74 p-8 text-center shadow-2xl shadow-red-900/5 backdrop-blur-xl">
-            <div className="mh-rang-strip absolute inset-x-0 top-0 h-1.5" />
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-600">
-              <AlertCircle className="h-8 w-8" />
-            </div>
-            <h1 className="mt-6 text-3xl font-black text-stone-950">
-              Order could not be loaded
-            </h1>
-            <p className="mx-auto mt-3 max-w-md text-sm font-semibold leading-7 text-stone-500">
-              We could not find this order right now. Please check your order history or continue exploring the collection.
-            </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
-              <Button onClick={() => router.push("/orders")} className="mh-press mh-shine rounded-2xl font-black">
-                Go to orders
-              </Button>
-              <Button variant="outline" onClick={() => router.push("/shop")} className="mh-press rounded-2xl border-2 font-black">
-                Browse art
-              </Button>
-            </div>
-          </section>
-        </div>
+      <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 bg-[#09090b] px-4 text-center">
+        <h2 className="text-2xl font-semibold text-white">Order not found</h2>
+        <p className="text-sm text-zinc-400">
+          We could not locate this order under your account.
+        </p>
+        <Button onClick={() => router.push("/orders")} variant="outline">
+          Back to Orders
+        </Button>
       </main>
     );
   }
 
   const StatusIcon = summary.statusMeta.Icon;
-  const activeJourneyIndex = getJourneyIndex(order.status);
+  const activeJourneyIndex = summary.statusMeta.journeyIndex;
 
   return (
-    <main className="relative overflow-hidden">
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(90,52,36,0.18),rgba(239,225,197,0.78)_24%,rgba(231,247,240,0.58)_76%,rgba(90,52,36,0.14)),url('/images/mithila-kapra-showcase.png')] bg-cover bg-center opacity-95" />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(67,37,23,0.08)_1px,transparent_1px),linear-gradient(0deg,rgba(15,118,110,0.07)_1px,transparent_1px)] bg-[size:42px_42px]" />
-      <div className="absolute -left-20 top-24 -z-10 h-56 w-56 rounded-full border border-primary/10" />
-      <div className="absolute -right-24 top-[520px] -z-10 h-72 w-72 rounded-full border border-emerald-700/10" />
+    <main className="min-h-screen bg-[#09090b] py-5 sm:py-10">
+      <div className="container mx-auto max-w-6xl space-y-5 px-3 sm:space-y-6 sm:px-4">
+        {/* Hero Status Card */}
+        <section className="mh-surface-elevated mh-fade-up relative overflow-hidden rounded-2xl p-4 sm:p-8">
+          <div className="mh-accent-line absolute inset-x-0 top-0 h-px" />
 
-      <div className="container mx-auto px-4 py-8 md:py-12">
-        <section className="mh-fade-up relative mb-7 overflow-hidden rounded-[1.5rem] border border-white/55 bg-[#2b1710]/88 text-white shadow-[0_32px_100px_-55px_rgba(43,23,16,0.9)] backdrop-blur-xl sm:rounded-[2rem]">
-          <div className="mh-rang-strip absolute inset-x-0 top-0 h-1.5" />
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(43,23,16,0.34),rgba(43,23,16,0.92)),url('/images/maithil-art-gallery-hero.png')] bg-cover bg-center opacity-48" />
-          <Badge className={`${summary.statusMeta.badge} absolute right-4 top-5 z-10 hidden border-none px-5 py-2 text-sm font-black shadow-[0_16px_35px_-24px_rgba(6,95,70,0.7)] backdrop-blur-xl sm:inline-flex lg:right-10 lg:top-10`}>
-            <StatusIcon className="h-4 w-4" />
-            {summary.statusMeta.label}
-          </Badge>
-          <div className="relative grid gap-7 p-4 sm:p-6 lg:grid-cols-[1fr_360px] lg:p-10">
-            <div className="space-y-5">
-              <Button
-                variant="outline"
-                onClick={() => router.push("/orders")}
-                className="mh-press h-10 rounded-xl border-white/20 bg-white/10 text-white hover:bg-white hover:text-[#2b1710]"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Back to orders
-              </Button>
-
-              <div>
-                <Badge className={`${summary.statusMeta.badge} border-none px-4 py-2 font-black sm:hidden`}>
-                  <StatusIcon className="h-4 w-4" />
+          <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:items-end">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => router.push("/orders")}
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back to Orders
+                </Button>
+                <Badge className={summary.statusMeta.badge}>
+                  <StatusIcon className="h-3.5 w-3.5" />
                   {summary.statusMeta.label}
                 </Badge>
-                <h1 className="mt-4 max-w-3xl text-3xl font-black leading-tight tracking-tight sm:text-4xl md:text-5xl">
+              </div>
+
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
                   {summary.statusMeta.headline}
                 </h1>
-                <p className="mt-3 max-w-2xl text-sm font-semibold leading-7 text-stone-300 md:text-base">
+                <p className="mt-2 max-w-2xl text-xs leading-5 text-zinc-400 sm:text-sm sm:leading-6">
                   {summary.statusMeta.copy}
                 </p>
               </div>
 
-              <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-2xl border border-white/15 bg-white/12 px-4 py-3 text-xs font-bold text-stone-200 backdrop-blur-xl">
-                <span className="font-black uppercase tracking-widest text-amber-100">Order ID</span>
-                <span className="break-all font-mono">{order.orderId}</span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-white/[0.08] bg-zinc-950/70 px-3 py-2 text-xs">
+                  <span className="font-mono uppercase tracking-wider text-zinc-500">
+                    Order ID
+                  </span>
+                  <span className="break-all font-mono text-indigo-300">
+                    {order.orderId}
+                  </span>
+                </div>
+
+                {summary.canModifyOrder && !confirmCancel && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    onClick={() => setConfirmCancel(true)}
+                  >
+                    <XCircle className="h-3.5 w-3.5" />
+                    Cancel Order
+                  </Button>
+                )}
               </div>
+
+              {confirmCancel && (
+                <div className="mh-fade-in flex flex-col gap-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs font-medium text-red-200">
+                    Confirm cancelling this order? Any online capture will follow refund rules.
+                  </p>
+                  <div className="flex gap-2 shrink-0">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setConfirmCancel(false)}
+                      disabled={isCancelling}
+                    >
+                      Keep Order
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={handleCancelOrder}
+                      disabled={isCancelling}
+                    >
+                      {isCancelling && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                      Yes, Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="grid grid-cols-3 gap-3 self-end">
-              <div className="mh-card-hover rounded-2xl border border-white/15 bg-white/14 p-4 backdrop-blur-xl">
-                <ShoppingBag className="mb-3 h-5 w-5 text-amber-200" />
-                <p className="text-2xl font-black">{order.items.length}</p>
-                <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-stone-300">Items</p>
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+                <ShoppingBag className="mb-1.5 h-4 w-4 text-indigo-400 sm:mb-2" />
+                <p className="mh-num font-mono text-base font-semibold text-white sm:text-xl">
+                  {order.items.length}
+                </p>
+                <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
+                  SKUs
+                </p>
               </div>
-              <div className="mh-card-hover rounded-2xl border border-white/15 bg-white/14 p-4 backdrop-blur-xl">
-                <Palette className="mb-3 h-5 w-5 text-rose-200" />
-                <p className="text-2xl font-black">{summary.totalPieces}</p>
-                <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-stone-300">Pieces</p>
+              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+                <Palette className="mb-1.5 h-4 w-4 text-violet-400 sm:mb-2" />
+                <p className="mh-num font-mono text-base font-semibold text-white sm:text-xl">
+                  {summary.totalPieces}
+                </p>
+                <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
+                  Pieces
+                </p>
               </div>
-              <div className="mh-card-hover rounded-2xl border border-white/15 bg-white/14 p-4 backdrop-blur-xl">
-                <CreditCard className="mb-3 h-5 w-5 text-emerald-200" />
-                <p className="break-words text-xl font-black">{formatAmount(order.toPay)}</p>
-                <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-stone-300">Value</p>
+              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+                <CreditCard className="mb-1.5 h-4 w-4 text-emerald-400 sm:mb-2" />
+                <p className="mh-num truncate font-mono text-sm font-semibold text-emerald-400 sm:text-lg">
+                  {formatAmount(order.toPay)}
+                </p>
+                <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
+                  Total
+                </p>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="mh-scroll-reveal mb-7 overflow-hidden rounded-[1.35rem] border border-[#fff2d2]/70 bg-[#fff8e7]/62 p-4 shadow-[0_20px_70px_-50px_rgba(69,32,15,0.65)] backdrop-blur-xl md:p-5">
-          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        {/* Journey Stepper */}
+        <section className="rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-4 sm:p-6">
+          <div className="mb-4 flex flex-col gap-1.5 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="museum-label">Order Journey</p>
-              <h2 className="mt-1 text-2xl font-black text-[#2b1710]">Craft movement</h2>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-indigo-400">
+                Fulfillment Pipeline
+              </p>
+              <h2 className="mt-1 text-lg font-semibold text-white">Order Journey</h2>
             </div>
-            <p className="text-xs font-bold text-stone-500">
-              Last updated {summary.updatedDate}
+            <p className="font-mono text-xs text-zinc-500">
+              Updated {summary.updatedDate}
             </p>
           </div>
 
-          <div className="grid gap-3 md:grid-cols-5">
+          <div className="grid gap-2.5 md:grid-cols-5 md:gap-3">
             {journeySteps.map((step, index) => {
               const isDone = activeJourneyIndex >= index;
               const isCurrent = activeJourneyIndex === index;
@@ -324,29 +429,30 @@ export default function OrderDetailsPage() {
               return (
                 <div
                   key={step.key}
-                  className={`mh-tab-option rounded-2xl border p-4 ${
+                  className={`rounded-xl border p-3 transition-colors sm:p-3.5 ${
                     isCurrent && !isBlocked
-                      ? "border-emerald-500/30 bg-emerald-500/12 text-emerald-800 shadow-[0_18px_42px_-30px_rgba(4,120,87,0.62)]"
+                      ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-200"
                       : isDone && !isBlocked
-                      ? "border-primary/25 bg-primary/10 text-primary"
-                      : "border-white/60 bg-white/42 text-stone-500"
+                      ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-200"
+                      : "border-white/[0.06] bg-zinc-950/60 text-zinc-500"
                   }`}
-                  data-active={isDone && !isBlocked}
                 >
                   <div className="flex items-center gap-3 md:block">
-                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
-                      isCurrent && !isBlocked
-                        ? "border-emerald-500/20 bg-white text-emerald-700"
-                        : isDone && !isBlocked
-                        ? "border-primary/15 bg-white text-primary"
-                        : "border-stone-200 bg-white/62 text-stone-400"
-                    }`}>
-                      <StepIcon className="h-5 w-5" />
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
+                        isCurrent && !isBlocked
+                          ? "border-emerald-500/30 bg-emerald-500/20 text-emerald-300"
+                          : isDone && !isBlocked
+                          ? "border-indigo-500/30 bg-indigo-500/20 text-indigo-300"
+                          : "border-white/[0.06] bg-zinc-900 text-zinc-500"
+                      }`}
+                    >
+                      <StepIcon className="h-4 w-4" />
                     </div>
                     <div className="md:mt-3">
-                      <p className="text-sm font-black">{step.label}</p>
-                      <p className="mt-1 text-[10px] font-black uppercase tracking-widest opacity-70">
-                        {isDone && !isBlocked ? "Done" : "Upcoming"}
+                      <p className="text-xs font-semibold">{step.label}</p>
+                      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider opacity-70">
+                        {isDone && !isBlocked ? "Completed" : "Pending"}
                       </p>
                     </div>
                   </div>
@@ -356,18 +462,26 @@ export default function OrderDetailsPage() {
           </div>
         </section>
 
-        <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="space-y-6">
-            <div className="mh-scroll-reveal relative overflow-hidden rounded-[1.5rem] border border-[#fff2d2]/70 bg-[#fff8e7]/66 p-4 shadow-[0_20px_70px_-48px_rgba(69,32,15,0.7)] backdrop-blur-xl sm:p-5">
-              <div className="mh-rang-strip absolute inset-x-0 top-0 h-1 opacity-75" />
-              <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        {/* Items + Shipping & Total */}
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+          <div className="space-y-5 sm:space-y-6">
+            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-4 sm:p-6">
+              <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="museum-label">Selected Pieces</p>
-                  <h2 className="mt-1 text-2xl font-black text-[#2b1710]">Items in this order</h2>
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-indigo-400">
+                    Line Items
+                  </p>
+                  <h2 className="mt-1 text-lg font-semibold text-white">
+                    Pieces in this order
+                  </h2>
                 </div>
-                <Button variant="outline" onClick={() => router.push("/shop")} className="mh-press rounded-2xl border-2 bg-white/58 font-black">
-                  Collect more
-                  <ChevronRight className="h-4 w-4" />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => router.push("/shop")}
+                >
+                  Collect More
+                  <ChevronRight className="h-3.5 w-3.5" />
                 </Button>
               </div>
 
@@ -379,39 +493,44 @@ export default function OrderDetailsPage() {
                   return (
                     <article
                       key={item.orderItemId}
-                      className="mh-card-hover grid gap-4 rounded-[1.25rem] border border-white/65 bg-white/50 p-3 shadow-sm backdrop-blur-xl min-[520px]:grid-cols-[96px_minmax(0,1fr)]"
+                      className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-zinc-950/60 p-3.5 sm:flex-row sm:items-center sm:gap-4"
                     >
-                      <div className="h-48 overflow-hidden rounded-2xl border border-white/70 bg-stone-100 min-[520px]:h-24">
+                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-zinc-900">
                         <img
                           src={item.imageUrl || fallbackImage}
                           alt={item.productName}
-                          className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).src = fallbackImage;
+                          }}
+                          className="h-full w-full object-cover"
                         />
                       </div>
-                      <div className="grid min-w-0 gap-3 min-[520px]:grid-cols-[minmax(0,1fr)_auto] min-[520px]:items-center">
+
+                      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 sm:flex-row sm:items-center">
                         <div className="min-w-0">
-                          <p className="text-[10px] font-black uppercase tracking-widest text-primary/80">
-                            {item.variantLabel || "Handmade item"}
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-indigo-300">
+                            {item.variantLabel || "Handmade Piece"}
                           </p>
-                          <h3 className="mt-1 truncate text-lg font-black text-[#2b1710]">
+                          <h3 className="mt-0.5 truncate text-base font-semibold text-white">
                             {item.productName}
                           </h3>
-                          <p className="mt-1 text-xs font-bold text-stone-500">
+                          <p className="mt-1 font-mono text-xs text-zinc-400">
                             Qty {item.quantity}
-                            {item.uom ? ` | Size ${item.packSize} ${item.uom}` : ""}
+                            {item.uom ? ` · ${item.packSize} ${item.uom}` : ""}
                           </p>
                         </div>
-                        <div className="text-left min-[520px]:text-right">
+
+                        <div className="text-left sm:text-right">
                           {saved > 0 && (
-                            <p className="mb-1 text-xs font-black text-emerald-700">
+                            <p className="mh-num font-mono text-[11px] text-emerald-400">
                               Saved {formatAmount(saved)}
                             </p>
                           )}
-                          <p className="text-lg font-black text-[#2b1710]">
+                          <p className="mh-num font-mono text-base font-semibold text-white">
                             {formatAmount(item.totalAmount)}
                           </p>
                           {item.discountedPrice < item.unitPrice && (
-                            <p className="text-xs font-bold text-stone-400 line-through">
+                            <p className="mh-num font-mono text-xs text-zinc-500 line-through">
                               {formatAmount(originalTotal)}
                             </p>
                           )}
@@ -423,108 +542,183 @@ export default function OrderDetailsPage() {
               </div>
             </div>
 
-            <div className="mh-scroll-reveal grid gap-3 md:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-3">
               {supportCards.map((card) => (
-                <div key={card.title} className="mh-card-hover rounded-2xl border border-[#fff2d2]/70 bg-[#fff8e7]/58 p-4 shadow-sm backdrop-blur-xl">
-                  <card.Icon className="mh-icon-glow h-5 w-5 text-primary" />
-                  <h3 className="mt-3 text-sm font-black text-stone-950">{card.title}</h3>
-                  <p className="mt-1 text-xs font-semibold leading-5 text-stone-600">{card.copy}</p>
+                <div
+                  key={card.title}
+                  className="rounded-xl border border-white/[0.08] bg-zinc-900/45 p-4"
+                >
+                  <card.Icon className="h-4 w-4 text-indigo-400" />
+                  <h3 className="mt-2.5 text-sm font-semibold text-white">
+                    {card.title}
+                  </h3>
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">{card.copy}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
-            <div className="mh-card-hover relative overflow-hidden rounded-[1.5rem] border border-[#fff2d2]/70 bg-[#fff8e7]/66 p-5 shadow-[0_24px_80px_-52px_rgba(69,32,15,0.75)] backdrop-blur-2xl">
-              <div className="mh-rang-strip absolute inset-x-0 top-0 h-1 opacity-75" />
-              <div className="mb-5 flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                  <MapPin className="h-5 w-5" />
+          <aside className="space-y-4 lg:sticky lg:top-24">
+            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-5">
+              <div className="mb-4 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-indigo-500/25 bg-indigo-500/15 text-indigo-300">
+                    <MapPin className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      Destination
+                    </p>
+                    <h2 className="text-base font-semibold text-white">
+                      Shipping Address
+                    </h2>
+                  </div>
                 </div>
-                <div>
-                  <p className="museum-label">Delivery Address</p>
-                  <h2 className="text-lg font-black text-[#2b1710]">Ship to</h2>
+
+                {summary.canModifyOrder && !editingAddress && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => setEditingAddress(true)}
+                  >
+                    <Pencil className="h-3 w-3" /> Edit
+                  </Button>
+                )}
+              </div>
+
+              {editingAddress ? (
+                <form onSubmit={handleSaveAddress} className="space-y-3">
+                  <Input
+                    value={addrFullName}
+                    onChange={(e) => setAddrFullName(e.target.value)}
+                    placeholder="Recipient Name"
+                  />
+                  <Input
+                    value={addrPhone}
+                    onChange={(e) => setAddrPhone(e.target.value)}
+                    placeholder="Mobile Number"
+                  />
+                  <Input
+                    value={addrLine1}
+                    onChange={(e) => setAddrLine1(e.target.value)}
+                    placeholder="Street Address"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <Input
+                      value={addrCity}
+                      onChange={(e) => setAddrCity(e.target.value)}
+                      placeholder="City"
+                    />
+                    <Input
+                      value={addrPostalCode}
+                      onChange={(e) => setAddrPostalCode(e.target.value)}
+                      placeholder="Pincode"
+                    />
+                  </div>
+                  <div className="flex gap-2 pt-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => setEditingAddress(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button
+                      type="submit"
+                      size="sm"
+                      className="flex-1"
+                      disabled={savingAddress}
+                    >
+                      {savingAddress && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                      Save
+                    </Button>
+                  </div>
+                </form>
+              ) : (
+                <div className="space-y-1.5 text-sm text-zinc-300">
+                  <p className="font-semibold text-white">{order.address.fullName}</p>
+                  <p className="font-mono text-xs text-indigo-300">
+                    {order.address.phoneNumber}
+                  </p>
+                  <Separator className="my-2.5 bg-white/[0.06]" />
+                  <p className="text-xs leading-5 text-zinc-400">
+                    {order.address.addressLine1}
+                  </p>
+                  {order.address.addressLine2 && (
+                    <p className="text-xs text-zinc-400">{order.address.addressLine2}</p>
+                  )}
+                  {order.address.landmark && (
+                    <p className="text-xs text-zinc-500">
+                      Landmark: {order.address.landmark}
+                    </p>
+                  )}
+                  <p className="text-xs text-zinc-300">
+                    {order.address.city}, {order.address.state} -{" "}
+                    <span className="font-mono">{order.address.postalCode}</span>
+                  </p>
+                  <p className="text-xs text-zinc-500">{order.address.country}</p>
                 </div>
-              </div>
-              <div className="space-y-2 text-sm font-semibold leading-6 text-stone-600">
-                <p className="text-base font-black text-[#2b1710]">{order.address.fullName}</p>
-                <p className="font-bold text-primary">{order.address.phoneNumber}</p>
-                <Separator />
-                <p>{order.address.addressLine1}</p>
-                {order.address.addressLine2 && <p>{order.address.addressLine2}</p>}
-                {order.address.landmark && <p>Landmark: {order.address.landmark}</p>}
-                <p>
-                  {order.address.city}, {order.address.state} - {order.address.postalCode}
-                </p>
-                <p>{order.address.country}</p>
-              </div>
+              )}
             </div>
 
-            <div className="mh-card-hover relative overflow-hidden rounded-[1.5rem] border border-white/20 bg-[#2b1710]/90 p-5 text-white shadow-[0_30px_100px_-58px_rgba(43,23,16,0.95)] backdrop-blur-2xl">
-              <div className="mh-rang-strip absolute inset-x-0 top-0 h-1.5" />
-              <div className="mb-5 flex items-center justify-between gap-3">
+            <div className="mh-surface-elevated relative overflow-hidden rounded-2xl p-5">
+              <div className="mh-accent-line absolute inset-x-0 top-0 h-px" />
+              <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-black uppercase tracking-widest text-amber-100">Payment Summary</p>
-                  <h2 className="mt-1 text-2xl font-black">Order total</h2>
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-indigo-400">
+                    Receipt
+                  </p>
+                  <h2 className="mt-0.5 text-lg font-semibold text-white">
+                    Payment Summary
+                  </h2>
                 </div>
-                <CreditCard className="h-6 w-6 text-amber-100" />
+                <CreditCard className="h-5 w-5 text-indigo-400" />
               </div>
-              <div className="space-y-3 text-sm font-bold">
-                <div className="flex justify-between gap-4 text-stone-300">
+
+              <div className="space-y-2.5 text-sm">
+                <div className="flex justify-between text-zinc-400">
                   <span>Subtotal</span>
-                  <span>{formatAmount(summary.subtotal)}</span>
+                  <span className="mh-num font-mono text-zinc-200">
+                    {formatAmount(summary.subtotal)}
+                  </span>
                 </div>
                 {summary.savings > 0 && (
-                  <div className="flex justify-between gap-4 text-emerald-300">
-                    <span>Discount saved</span>
-                    <span>- {formatAmount(summary.savings)}</span>
+                  <div className="flex justify-between text-emerald-400">
+                    <span>Discount Saved</span>
+                    <span className="mh-num font-mono">
+                      - {formatAmount(summary.savings)}
+                    </span>
                   </div>
                 )}
-                <div className="flex justify-between gap-4 text-stone-300">
-                  <span>Handling fee</span>
-                  <span>{formatAmount(order.handlingFee)}</span>
+                <div className="flex justify-between text-zinc-400">
+                  <span>Handling Fee</span>
+                  <span className="mh-num font-mono text-zinc-200">
+                    {formatAmount(order.handlingFee)}
+                  </span>
                 </div>
-                <div className="flex justify-between gap-4 text-stone-300">
-                  <span>Delivery fee</span>
-                  <span>{formatAmount(order.deliveryPartnerFee)}</span>
+                <div className="flex justify-between text-zinc-400">
+                  <span>Delivery Fee</span>
+                  <span className="mh-num font-mono text-zinc-200">
+                    {formatAmount(order.deliveryPartnerFee)}
+                  </span>
                 </div>
-                <div className="flex justify-between gap-4 text-stone-300">
-                  <span>Platform fee</span>
-                  <span>{formatAmount(order.platformFee)}</span>
+                <div className="flex justify-between text-zinc-400">
+                  <span>Platform Fee</span>
+                  <span className="mh-num font-mono text-zinc-200">
+                    {formatAmount(order.platformFee)}
+                  </span>
                 </div>
-                <Separator className="bg-white/12" />
-                <div className="flex items-end justify-between gap-4 pt-1">
-                  <span className="text-lg font-black">Payable</span>
-                  <span className="text-3xl font-black">{formatAmount(order.toPay)}</span>
-                </div>
-              </div>
-            </div>
 
-            <div className="mh-card-hover relative overflow-hidden rounded-[1.35rem] border border-[#fff2d2]/70 bg-[#fff8e7]/64 p-4 shadow-sm backdrop-blur-xl">
-              <div className="mh-rang-strip absolute inset-x-0 top-0 h-1 opacity-70" />
-              <div className="flex items-start gap-3">
-                <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <div>
-                  <p className="text-sm font-black text-[#2b1710]">Collector care</p>
-                  <p className="mt-1 text-xs font-bold leading-5 text-stone-600">
-                    Handmade pieces are checked and packed carefully before dispatch.
-                  </p>
-                </div>
-              </div>
-            </div>
+                <Separator className="my-2 bg-white/[0.08]" />
 
-            <div className="mh-card-hover rounded-[1.35rem] border border-[#fff2d2]/70 bg-white/54 p-4 shadow-sm backdrop-blur-xl">
-              <div className="flex items-start gap-3">
-                <RotateCcw className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <div>
-                  <p className="text-sm font-black text-[#2b1710]">Continue collecting</p>
-                  <p className="mt-1 text-xs font-bold leading-5 text-stone-600">
-                    Explore similar paintings, kapra, decor and festive craft pieces.
-                  </p>
-                  <Button onClick={() => router.push("/shop")} variant="outline" className="mh-press mt-4 h-10 rounded-xl border-2 bg-white/64 font-black">
-                    Browse shop
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
+                <div className="flex items-baseline justify-between pt-1">
+                  <span className="font-semibold text-white">Total Paid</span>
+                  <span className="mh-num font-mono text-2xl font-semibold text-white">
+                    {formatAmount(order.toPay)}
+                  </span>
                 </div>
               </div>
             </div>

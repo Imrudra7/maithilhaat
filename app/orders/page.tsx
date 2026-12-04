@@ -3,409 +3,458 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-    AlertCircle,
-    ArrowLeft,
-    Calendar,
-    CheckCircle2,
-    ChevronRight,
-    Clock,
-    CreditCard,
-    HelpCircle,
-    MapPinned,
-    PackageCheck,
-    PackageOpen,
-    Palette,
-    ReceiptText,
-    RotateCcw,
-    ShoppingBag,
-    Truck,
-    XCircle,
+  Calendar,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  CreditCard,
+  Package,
+  PackageOpen,
+  ReceiptText,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+  Truck,
+  XCircle,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/context/AuthContext";
+import { notify } from "@/lib/notify";
 import { orderService, OrderResponse } from "@/lib/services/order-service";
 
 const fallbackImage = "/images/maithil-art-gallery-hero.png";
 
 const orderCareCards = [
-    {
-        Icon: MapPinned,
-        title: "Delivery clarity",
-        copy: "Order detail page par address, total aur item snapshot ek jagah rakha gaya hai.",
-    },
-    {
-        Icon: RotateCcw,
-        title: "Collect again",
-        copy: "Repeat buying ke liye recent purchases ko visual product memory ki tarah design kiya gaya hai.",
-    },
-    {
-        Icon: HelpCircle,
-        title: "Support ready",
-        copy: "Invoice, payment aur delivery question ke liye order card se direct context milta hai.",
-    },
+  {
+    Icon: ShieldCheck,
+    title: "Craft Protection",
+    copy: "Multi-layer archival wrapping on every handmade order.",
+  },
+  {
+    Icon: Truck,
+    title: "Live Tracking",
+    copy: "Step-by-step fulfillment status from studio to home.",
+  },
+  {
+    Icon: ReceiptText,
+    title: "Transparent Ledger",
+    copy: "Full itemized pricing, savings, and fee breakdown.",
+  },
 ];
 
-function getStatusMeta(status: string) {
-    switch (status) {
-        case "CONFIRMED":
-            return {
-                label: "Confirmed",
-                Icon: CheckCircle2,
-                badge: "bg-emerald-100 text-emerald-700",
-                accent: "text-emerald-600",
-                panel: "bg-emerald-50 border-emerald-100",
-            };
-        case "DELIVERED":
-            return {
-                label: "Delivered",
-                Icon: PackageCheck,
-                badge: "bg-teal-100 text-teal-700",
-                accent: "text-teal-600",
-                panel: "bg-teal-50 border-teal-100",
-            };
-        case "PENDING_PAYMENT":
-            return {
-                label: "Payment Pending",
-                Icon: Clock,
-                badge: "bg-amber-100 text-amber-800",
-                accent: "text-amber-700",
-                panel: "bg-amber-50 border-amber-100",
-            };
-        case "FAILED":
-        case "CANCELLED":
-        case "TIMEOUT":
-            return {
-                label: status.replace("_", " "),
-                Icon: XCircle,
-                badge: "bg-red-100 text-red-700",
-                accent: "text-red-600",
-                panel: "bg-red-50 border-red-100",
-            };
-        default:
-            return {
-                label: status.replace("_", " "),
-                Icon: Truck,
-                badge: "bg-stone-100 text-stone-700",
-                accent: "text-stone-600",
-                panel: "bg-stone-50 border-stone-100",
-            };
-    }
+function formatDate(dateStr: string) {
+  try {
+    return new Date(dateStr).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  } catch {
+    return dateStr;
+  }
 }
 
-function formatDate(date: string) {
-    return new Date(date).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-    });
+function getStatusMeta(status: string) {
+  const s = (status || "").toUpperCase();
+  if (s === "DELIVERED") {
+    return {
+      label: "Delivered",
+      badge: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
+      panel: "border-emerald-500/25 bg-emerald-500/10",
+      accent: "text-emerald-400",
+      Icon: CheckCircle2,
+    };
+  }
+  if (s === "SHIPPED" || s === "OUT_FOR_DELIVERY") {
+    return {
+      label: s === "SHIPPED" ? "Shipped" : "Out for Delivery",
+      badge: "border-sky-500/30 bg-sky-500/15 text-sky-300",
+      panel: "border-sky-500/25 bg-sky-500/10",
+      accent: "text-sky-400",
+      Icon: Truck,
+    };
+  }
+  if (s === "CONFIRMED" || s === "PAID" || s === "PACKED" || s === "PROCESSING") {
+    return {
+      label: s.charAt(0) + s.slice(1).toLowerCase(),
+      badge: "border-indigo-500/30 bg-indigo-500/15 text-indigo-300",
+      panel: "border-indigo-500/25 bg-indigo-500/10",
+      accent: "text-indigo-400",
+      Icon: Package,
+    };
+  }
+  if (s === "CANCELLED" || s === "FAILED" || s === "PAYMENT_FAILED" || s === "EXPIRED") {
+    return {
+      label: s.replaceAll("_", " "),
+      badge: "border-red-500/30 bg-red-500/15 text-red-300",
+      panel: "border-red-500/25 bg-red-500/10",
+      accent: "text-red-400",
+      Icon: XCircle,
+    };
+  }
+  return {
+    label: s.replaceAll("_", " ") || "Pending",
+    badge: "border-amber-500/30 bg-amber-500/15 text-amber-300",
+    panel: "border-amber-500/25 bg-amber-500/10",
+    accent: "text-amber-400",
+    Icon: Clock,
+  };
 }
 
 function OrderSkeleton() {
-    return (
-        <div className="space-y-4">
-            {Array.from({ length: 3 }).map((_, index) => (
-                <div key={index} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
-                    <div className="flex animate-pulse gap-4">
-                        <div className="h-16 w-16 rounded-2xl bg-stone-100" />
-                        <div className="flex-1 space-y-3">
-                            <div className="h-4 w-1/2 rounded bg-stone-100" />
-                            <div className="h-3 w-3/4 rounded bg-stone-100" />
-                            <div className="h-3 w-1/3 rounded bg-stone-100" />
-                        </div>
-                    </div>
-                </div>
-            ))}
+  return (
+    <div className="space-y-4">
+      {Array.from({ length: 4 }).map((_, idx) => (
+        <div
+          key={idx}
+          className="flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-center gap-4">
+            <Skeleton className="h-16 w-16 shrink-0 rounded-xl" />
+            <div className="space-y-2">
+              <Skeleton className="h-4 w-32 rounded-full" />
+              <Skeleton className="h-5 w-48" />
+              <Skeleton className="h-3 w-28" />
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <Skeleton className="h-10 w-24" />
+            <Skeleton className="h-10 w-10 rounded-xl" />
+          </div>
         </div>
-    );
+      ))}
+    </div>
+  );
 }
 
-export default function OrderHistoryPage() {
-    const router = useRouter();
-    const [orders, setOrders] = useState<OrderResponse[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
+export default function OrdersPage() {
+  const router = useRouter();
+  const { isLoggedIn, isLoading: authLoading } = useAuth();
+  const [orders, setOrders] = useState<OrderResponse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "ACTIVE" | "DELIVERED" | "PENDING">("ALL");
 
-    useEffect(() => {
-        const fetchOrderHistory = async () => {
-            try {
-                setLoading(true);
-                setError(false);
-                const data = await orderService.getOrders();
-                const sortedOrders = [...data].sort(
-                    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-                );
-                setOrders(sortedOrders);
-            } catch (err) {
-                console.error("Error fetching order history:", err);
-                setError(true);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchOrderHistory();
-    }, []);
-
-    const summary = useMemo(() => {
-        const totalSpent = orders.reduce((sum, order) => sum + order.toPay, 0);
-        const activeOrders = orders.filter((order) => !["DELIVERED", "CANCELLED", "FAILED", "TIMEOUT"].includes(order.status)).length;
-        const totalPieces = orders.reduce(
-            (sum, order) => sum + order.items.reduce((itemSum, item) => itemSum + item.quantity, 0),
-            0
-        );
-
-        return { totalSpent, activeOrders, totalPieces };
-    }, [orders]);
-
-    if (error) {
-        return (
-            <main className="relative overflow-hidden">
-                <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(90,52,36,0.18),rgba(239,225,197,0.78)_24%,rgba(231,247,240,0.58)),url('/images/mithila-kapra-showcase.png')] bg-cover bg-center" />
-                <div className="container mx-auto px-4 py-16">
-                <section className="mh-fade-up mx-auto max-w-xl rounded-[2rem] border border-red-100 bg-[#fff8e7]/74 p-8 text-center shadow-2xl shadow-red-900/5 backdrop-blur-xl">
-                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600">
-                        <AlertCircle className="h-7 w-7" />
-                    </div>
-                    <h1 className="mt-6 text-3xl font-black tracking-tight text-stone-950">Orders could not be loaded</h1>
-                    <p className="mt-3 text-sm font-semibold leading-7 text-stone-500">
-                        We could not reach your order history right now. Please try again in a moment.
-                    </p>
-                    <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                        <Button onClick={() => window.location.reload()} className="rounded-2xl font-black">
-                            Retry
-                        </Button>
-                        <Button variant="outline" onClick={() => router.push("/shop")} className="rounded-2xl border-2 font-black">
-                            Browse Art
-                        </Button>
-                    </div>
-                </section>
-                </div>
-            </main>
-        );
+  const loadOrders = async () => {
+    try {
+      setLoading(true);
+      const data = await orderService.getOrders();
+      const sorted = [...(data ?? [])].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
+      setOrders(sorted);
+    } catch (error) {
+      console.error("Failed to fetch orders:", error);
+      notify.error("Could not load your orders");
+    } finally {
+      setLoading(false);
     }
+  };
 
-    return (
-        <main className="relative overflow-hidden">
-            <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(90,52,36,0.18),rgba(239,225,197,0.78)_24%,rgba(231,247,240,0.58)_76%,rgba(90,52,36,0.14)),url('/images/mithila-kapra-showcase.png')] bg-cover bg-center opacity-95" />
-            <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(67,37,23,0.08)_1px,transparent_1px),linear-gradient(0deg,rgba(15,118,110,0.07)_1px,transparent_1px)] bg-[size:42px_42px]" />
-            <div className="absolute -left-20 top-24 -z-10 h-56 w-56 rounded-full border border-primary/10" />
-            <div className="absolute -right-24 top-[520px] -z-10 h-72 w-72 rounded-full border border-emerald-700/10" />
+  useEffect(() => {
+    if (authLoading) return;
+    if (!isLoggedIn) {
+      router.replace("/login?redirect=/orders");
+      return;
+    }
+    loadOrders();
+  }, [authLoading, isLoggedIn, router]);
 
-            <div className="container mx-auto px-4 py-8 md:py-12">
-            <section className="mh-fade-up relative mb-8 overflow-hidden rounded-[1.5rem] border border-white/55 bg-[#2b1710]/88 text-white shadow-[0_32px_100px_-55px_rgba(43,23,16,0.9)] backdrop-blur-xl sm:rounded-[2rem]">
-                <div className="mh-rang-strip absolute inset-x-0 top-0 h-1.5" />
-                <div className="grid gap-6 p-4 sm:p-6 md:grid-cols-[1.1fr_0.9fr] md:gap-8 md:p-10">
-                    <div className="space-y-5">
-                        <Button
-                            variant="outline"
-                            onClick={() => router.push("/shop")}
-                            className="mh-press h-10 rounded-xl border-white/20 bg-white/10 text-white hover:bg-white hover:text-[#2b1710]"
-                        >
-                            <ArrowLeft className="h-4 w-4" />
-                            Continue collecting
-                        </Button>
+  const summary = useMemo(() => {
+    const totalSpent = orders.reduce((acc, o) => acc + Number(o.toPay ?? 0), 0);
+    const totalPieces = orders.reduce(
+      (acc, o) => acc + o.items.reduce((sum, item) => sum + item.quantity, 0),
+      0
+    );
+    const delivered = orders.filter((o) => o.status === "DELIVERED").length;
+    const pendingPayment = orders.filter((o) => o.status === "PENDING_PAYMENT").length;
+    const activeOrders = orders.length - delivered;
+    return { totalSpent, totalPieces, delivered, pendingPayment, activeOrders };
+  }, [orders]);
 
-                        <div>
-                            <p className="text-xs font-black uppercase tracking-widest text-amber-200">Collector account</p>
-                            <h1 className="mt-2 text-4xl font-black tracking-tight md:text-6xl">My Orders</h1>
-                        </div>
-                        <p className="max-w-xl text-sm font-semibold leading-7 text-stone-300 md:text-base">
-                            Track every artwork, textile, and crafted object you have brought home from MaithilHaat.
-                        </p>
-                    </div>
+  const filteredOrders = useMemo(() => {
+    if (statusFilter === "DELIVERED") {
+      return orders.filter((o) => o.status === "DELIVERED");
+    }
+    if (statusFilter === "PENDING") {
+      return orders.filter((o) => o.status === "PENDING_PAYMENT");
+    }
+    if (statusFilter === "ACTIVE") {
+      return orders.filter(
+        (o) => !["DELIVERED", "CANCELLED", "FAILED", "PAYMENT_FAILED"].includes(o.status)
+      );
+    }
+    return orders;
+  }, [orders, statusFilter]);
 
-                    <div className="grid grid-cols-1 gap-3 self-end min-[420px]:grid-cols-3">
-                        <div className="mh-card-hover rounded-2xl border border-white/15 bg-white/14 p-4 backdrop-blur-xl">
-                            <ShoppingBag className="mb-3 h-5 w-5 text-amber-200" />
-                            <p className="break-words text-2xl font-black">{orders.length}</p>
-                            <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-stone-300">Orders</p>
-                        </div>
-                        <div className="mh-card-hover rounded-2xl border border-white/15 bg-white/14 p-4 backdrop-blur-xl">
-                            <Palette className="mb-3 h-5 w-5 text-rose-200" />
-                            <p className="break-words text-2xl font-black">{summary.totalPieces}</p>
-                            <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-stone-300">Pieces</p>
-                        </div>
-                        <div className="mh-card-hover rounded-2xl border border-white/15 bg-white/14 p-4 backdrop-blur-xl">
-                            <CreditCard className="mb-3 h-5 w-5 text-emerald-200" />
-                            <p className="break-words text-xl font-black min-[420px]:text-2xl">Rs {summary.totalSpent.toLocaleString()}</p>
-                            <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-stone-300">Value</p>
-                        </div>
-                    </div>
+  return (
+    <main className="min-h-screen bg-[#09090b] py-6 sm:py-10">
+      <div className="container mx-auto max-w-6xl space-y-6 px-3 sm:px-4">
+        {/* Hero Header */}
+        <section className="mh-surface-elevated relative overflow-hidden rounded-2xl p-5 sm:p-7">
+          <div className="mh-accent-line absolute inset-x-0 top-0 h-px" />
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-500/25 bg-indigo-500/10 px-3 py-1 text-xs font-medium text-indigo-300">
+                <Sparkles className="h-3.5 w-3.5" />
+                Collector Ledger
+              </div>
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-4xl">
+                Order History
+              </h1>
+              <p className="mt-1.5 max-w-xl text-sm text-zinc-400">
+                Inspect payment confirmations, studio dispatch stages, and itemized receipts.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+                <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
+                  Orders
+                </p>
+                <p className="mh-num mt-1 font-mono text-base font-semibold text-white sm:text-xl">
+                  {loading ? "—" : orders.length}
+                </p>
+              </div>
+              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+                <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
+                  Pieces
+                </p>
+                <p className="mh-num mt-1 font-mono text-base font-semibold text-indigo-300 sm:text-xl">
+                  {loading ? "—" : summary.totalPieces}
+                </p>
+              </div>
+              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+                <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
+                  Spent
+                </p>
+                <p className="mh-num mt-1 truncate font-mono text-sm font-semibold text-emerald-400 sm:text-xl">
+                  {loading ? "—" : `₹${summary.totalSpent.toLocaleString()}`}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Main Grid */}
+        <section className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
+          {/* Sidebar */}
+          <aside className="space-y-4 lg:sticky lg:top-24">
+            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
+                  Overview
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={loadOrders}
+                  disabled={loading}
+                  aria-label="Refresh orders"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+                </Button>
+              </div>
+
+              <div className="space-y-3 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-zinc-400">Active / In-Flight</span>
+                  <span className="mh-num font-mono font-semibold text-white">
+                    {loading ? "—" : summary.activeOrders}
+                  </span>
                 </div>
-            </section>
+                <Separator className="bg-white/[0.06]" />
+                <div className="flex items-center justify-between">
+                  <span className="text-zinc-400">Delivered</span>
+                  <span className="mh-num font-mono font-semibold text-emerald-400">
+                    {loading ? "—" : summary.delivered}
+                  </span>
+                </div>
+                <Separator className="bg-white/[0.06]" />
+                <div className="flex items-center justify-between">
+                  <span className="text-zinc-400">Pending Payment</span>
+                  <span className="mh-num font-mono font-semibold text-amber-400">
+                    {loading ? "—" : summary.pendingPayment}
+                  </span>
+                </div>
+              </div>
+            </div>
 
-            <section className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-                <aside className="space-y-4">
-                    <div className="mh-card-hover relative overflow-hidden rounded-2xl border border-[#fff2d2]/70 bg-[#f4dfbd]/52 p-5 shadow-[0_24px_80px_-52px_rgba(69,32,15,0.75)] backdrop-blur-2xl">
-                        <div className="mh-rang-strip absolute inset-x-0 top-0 h-1" />
-                        <p className="museum-label">Order Snapshot</p>
-                        <div className="mt-5 space-y-4">
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-bold text-stone-500">Active orders</span>
-                                <span className="text-lg font-black text-stone-950">{summary.activeOrders}</span>
+            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/50 p-5 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+                <CreditCard className="h-4 w-4 text-indigo-400" />
+                Invoice &amp; Support
+              </div>
+              <p className="text-xs leading-5 text-zinc-400">
+                Select any order card to inspect live shipment timeline, delivery address, and full fee breakdown.
+              </p>
+            </div>
+          </aside>
+
+          {/* Orders List */}
+          <div className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h2 className="text-lg font-semibold text-white">Recent Purchases</h2>
+
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { key: "ALL", label: "All" },
+                  { key: "ACTIVE", label: "Active" },
+                  { key: "DELIVERED", label: "Delivered" },
+                  { key: "PENDING", label: "Pending Pay" },
+                ].map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() =>
+                      setStatusFilter(tab.key as "ALL" | "ACTIVE" | "DELIVERED" | "PENDING")
+                    }
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      statusFilter === tab.key
+                        ? "border-indigo-500/40 bg-indigo-500/15 text-indigo-200"
+                        : "border-white/[0.08] bg-zinc-900/70 text-zinc-400 hover:text-white"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {loading ? (
+              <OrderSkeleton />
+            ) : filteredOrders.length === 0 ? (
+              <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/12 bg-zinc-900/40 px-6 py-12 text-center">
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-300">
+                  <PackageOpen className="h-6 w-6" />
+                </div>
+                <h3 className="mt-4 text-lg font-semibold text-white">
+                  {orders.length === 0 ? "No orders placed yet" : "No orders match this filter"}
+                </h3>
+                <p className="mt-1.5 max-w-sm text-sm text-zinc-400">
+                  {orders.length === 0
+                    ? "Your collected Mithila pieces will appear here with real-time tracking."
+                    : "Switch filter tabs to view your other orders."}
+                </p>
+                <Button onClick={() => router.push("/shop")} className="mt-6">
+                  Browse Catalog
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredOrders.map((order) => {
+                  const orderDate = formatDate(order.createdAt);
+                  const statusMeta = getStatusMeta(order.status);
+                  const StatusIcon = statusMeta.Icon;
+                  const totalItems = order.items.reduce((acc, curr) => acc + curr.quantity, 0);
+                  const primaryItem = order.items[0];
+
+                  return (
+                    <button
+                      type="button"
+                      key={order.orderId}
+                      onClick={() => router.push(`/orders/${order.orderId}`)}
+                      className="mh-card-hover group w-full rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-4 text-left backdrop-blur-xl sm:p-5 cursor-pointer"
+                    >
+                      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                        <div className="flex min-w-0 items-center gap-4">
+                          <div className="flex -space-x-3 shrink-0">
+                            {order.items.slice(0, 3).map((item, idx) => (
+                              <div
+                                key={item.orderItemId}
+                                className="h-14 w-14 overflow-hidden rounded-xl border-2 border-zinc-900 bg-zinc-800"
+                                style={{ zIndex: 4 - idx }}
+                              >
+                                <img
+                                  src={item.imageUrl || fallbackImage}
+                                  alt={item.productName}
+                                  onError={(e) => {
+                                    (e.currentTarget as HTMLImageElement).src = fallbackImage;
+                                  }}
+                                  className="h-full w-full object-cover"
+                                />
+                              </div>
+                            ))}
+                            {order.items.length > 3 && (
+                              <div className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-zinc-900 bg-zinc-800 font-mono text-xs font-semibold text-zinc-300">
+                                +{order.items.length - 3}
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="min-w-0 space-y-1.5">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Badge className={statusMeta.badge}>
+                                <StatusIcon className="h-3 w-3" />
+                                {statusMeta.label}
+                              </Badge>
+                              <span className="inline-flex items-center gap-1 font-mono text-[11px] text-zinc-500">
+                                <Calendar className="h-3 w-3" />
+                                {orderDate}
+                              </span>
                             </div>
-                            <Separator />
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-bold text-stone-500">Completed</span>
-                                <span className="text-lg font-black text-stone-950">
-                                    {orders.filter((order) => order.status === "DELIVERED").length}
-                                </span>
-                            </div>
-                            <Separator />
-                            <div className="flex items-center justify-between">
-                                <span className="text-sm font-bold text-stone-500">Pending payment</span>
-                                <span className="text-lg font-black text-stone-950">
-                                    {orders.filter((order) => order.status === "PENDING_PAYMENT").length}
-                                </span>
-                            </div>
+
+                            <h3 className="truncate text-base font-semibold text-white group-hover:text-indigo-300">
+                              {primaryItem?.productName ?? "MaithilHaat Order"}
+                              {order.items.length > 1 && ` + ${order.items.length - 1} more`}
+                            </h3>
+                            <p className="truncate font-mono text-xs text-zinc-500">
+                              ID: {order.orderId}
+                            </p>
+                          </div>
                         </div>
-                    </div>
 
-                    <div className="mh-card-hover rounded-2xl border border-[#fff2d2]/70 bg-[#fff8e7]/58 p-5 shadow-sm backdrop-blur-xl">
-                        <div className="flex items-start gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                                <ReceiptText className="h-5 w-5" />
+                        <div className="flex items-center justify-between gap-5 border-t border-white/[0.06] pt-3 md:border-t-0 md:pt-0">
+                          <div className="flex items-center gap-6 text-left md:text-right">
+                            <div>
+                              <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                                Pieces
+                              </p>
+                              <p className="mh-num font-mono text-sm font-semibold text-zinc-200">
+                                {totalItems}
+                              </p>
                             </div>
                             <div>
-                                <h2 className="text-sm font-black text-stone-950">Need invoice help?</h2>
-                                <p className="mt-1 text-xs font-semibold leading-6 text-stone-500">
-                                    Open an order to review the address, payment total, and item details.
-                                </p>
+                              <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                                Total
+                              </p>
+                              <p className="mh-num font-mono text-base font-semibold text-white">
+                                ₹{Number(order.toPay ?? 0).toLocaleString()}
+                              </p>
                             </div>
+                          </div>
+
+                          <div
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${statusMeta.panel} ${statusMeta.accent} transition-transform group-hover:translate-x-0.5`}
+                          >
+                            <ChevronRight className="h-4 w-4" />
+                          </div>
                         </div>
-                    </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
-                    <div className="mh-card-hover relative overflow-hidden rounded-2xl border border-[#fff2d2]/70 bg-[#2b1710]/86 p-5 text-white shadow-[0_24px_80px_-52px_rgba(43,23,16,0.9)] backdrop-blur-xl">
-                        <div className="mh-rang-strip absolute inset-x-0 top-0 h-1 opacity-80" />
-                        <p className="text-[10px] font-black uppercase tracking-widest text-amber-100">Collector care</p>
-                        <h2 className="mt-2 text-lg font-black">Har order ki kahani safe rahe</h2>
-                        <p className="mt-2 text-xs font-semibold leading-6 text-stone-300">
-                            Product, payment, delivery aur craft memory ko easy scan format me rakha gaya hai.
-                        </p>
-                    </div>
-                </aside>
-
-                <section>
-                    <div className="mb-5 flex items-end justify-between gap-4">
-                        <div>
-                            <p className="museum-label">History</p>
-                            <h2 className="text-2xl font-black tracking-tight text-stone-950">Recent Purchases</h2>
-                        </div>
-                    </div>
-
-                    {loading ? (
-                        <OrderSkeleton />
-                    ) : orders.length === 0 ? (
-                        <div className="rounded-[2rem] border border-dashed border-primary/20 bg-[linear-gradient(135deg,rgba(255,248,231,0.74),rgba(255,255,255,0.5)),url('/images/mithila-thekua-showcase.png')] bg-cover bg-center p-10 text-center shadow-sm backdrop-blur-xl">
-                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-50 text-primary">
-                                <PackageOpen className="h-8 w-8" />
-                            </div>
-                            <h3 className="mt-6 text-2xl font-black text-stone-950">No orders yet</h3>
-                            <p className="mx-auto mt-2 max-w-sm text-sm font-semibold leading-7 text-stone-500">
-                                Your first collected piece will appear here with delivery and payment details.
-                            </p>
-                            <Button onClick={() => router.push("/shop")} className="mh-press mh-shine mt-7 rounded-2xl font-black">
-                                Browse Art Gallery
-                                <ChevronRight className="h-4 w-4" />
-                            </Button>
-                        </div>
-                    ) : (
-                        <div className="space-y-4">
-                            {orders.map((order) => {
-                                const orderDate = formatDate(order.createdAt);
-                                const statusMeta = getStatusMeta(order.status);
-                                const StatusIcon = statusMeta.Icon;
-                                const totalItems = order.items.reduce((acc, curr) => acc + curr.quantity, 0);
-                                const primaryItem = order.items[0];
-
-                                return (
-                                    <button
-                                        type="button"
-                                        key={order.orderId}
-                                        onClick={() => router.push(`/orders/${order.orderId}`)}
-                                        className="mh-card-hover group relative w-full overflow-hidden rounded-[1.5rem] border border-[#fff2d2]/70 bg-[#fff8e7]/62 p-4 text-left shadow-[0_20px_70px_-50px_rgba(69,32,15,0.7)] backdrop-blur-xl hover:border-amber-200/80 hover:bg-[#fff3d7]/76 hover:shadow-2xl hover:shadow-stone-900/10 md:p-5"
-                                    >
-                                        <div className="mh-rang-strip absolute inset-x-0 top-0 h-1 opacity-75" />
-                                        <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-                                            <div className="flex min-w-0 gap-4">
-                                                <div className="flex -space-x-4 overflow-hidden py-1">
-                                                    {order.items.slice(0, 3).map((item, idx) => (
-                                                        <div
-                                                            key={item.orderItemId}
-                                                            className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-white bg-stone-100 shadow-sm"
-                                                            style={{ zIndex: 4 - idx }}
-                                                        >
-                                                            <img
-                                                                src={item.imageUrl || fallbackImage}
-                                                                alt={item.productName}
-                                                                className="h-full w-full object-cover"
-                                                            />
-                                                        </div>
-                                                    ))}
-                                                    {order.items.length > 3 && (
-                                                        <div className="z-0 flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-white bg-stone-100 text-xs font-black text-stone-600 shadow-sm">
-                                                            +{order.items.length - 3}
-                                                        </div>
-                                                    )}
-                                                </div>
-
-                                                <div className="min-w-0">
-                                                    <div className="flex flex-wrap items-center gap-2">
-                                                        <Badge className={`${statusMeta.badge} border-none px-3 py-1 font-black`}>
-                                                            <StatusIcon className="h-3 w-3" />
-                                                            {statusMeta.label}
-                                                        </Badge>
-                                                        <span className="inline-flex items-center gap-1 text-xs font-black uppercase tracking-widest text-stone-400">
-                                                            <Calendar className="h-3 w-3" />
-                                                            {orderDate}
-                                                        </span>
-                                                    </div>
-
-                                                    <h3 className="mt-3 truncate text-base font-black text-stone-950 md:text-lg">
-                                                        {primaryItem?.productName ?? "MaithilHaat order"}
-                                                        {order.items.length > 1 && ` + ${order.items.length - 1} more`}
-                                                    </h3>
-                                                    <p className="mt-1 truncate text-sm font-semibold text-stone-500">
-                                                        Order {order.orderId}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="grid grid-cols-[1fr_auto] items-center gap-4 border-t border-stone-100 pt-4 md:min-w-64 md:border-t-0 md:pt-0">
-                                                <div className="grid grid-cols-2 gap-3 text-left min-[420px]:text-right">
-                                                    <div>
-                                                        <p className="text-[10px] font-black uppercase tracking-widest text-stone-400">Items</p>
-                                                        <p className="mt-1 text-sm font-black text-stone-900">{totalItems}</p>
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-[10px] font-black uppercase tracking-widest text-stone-400">Total</p>
-                                                        <p className="mt-1 break-words text-base font-black text-primary">Rs {order.toPay.toLocaleString()}</p>
-                                                    </div>
-                                                </div>
-                                                <div className={`flex h-11 w-11 items-center justify-center rounded-2xl border ${statusMeta.panel} ${statusMeta.accent} transition-transform group-hover:translate-x-1`}>
-                                                    <ChevronRight className="h-5 w-5" />
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    )}
-
-                    <div className="mh-scroll-reveal mt-6 grid gap-3 md:grid-cols-3">
-                        {orderCareCards.map((card) => (
-                            <div key={card.title} className="mh-card-hover rounded-2xl border border-[#fff2d2]/70 bg-[#fff8e7]/58 p-4 shadow-sm backdrop-blur-xl">
-                                <card.Icon className="mh-icon-glow h-5 w-5 text-primary" />
-                                <h3 className="mt-3 text-sm font-black text-stone-950">{card.title}</h3>
-                                <p className="mt-1 text-xs font-semibold leading-5 text-stone-600">{card.copy}</p>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-            </section>
+            <div className="grid gap-3 pt-2 md:grid-cols-3">
+              {orderCareCards.map((card) => (
+                <div
+                  key={card.title}
+                  className="rounded-xl border border-white/[0.08] bg-zinc-900/45 p-4"
+                >
+                  <card.Icon className="h-4 w-4 text-indigo-400" />
+                  <h3 className="mt-2.5 text-sm font-semibold text-white">{card.title}</h3>
+                  <p className="mt-1 text-xs leading-5 text-zinc-400">{card.copy}</p>
+                </div>
+              ))}
             </div>
-        </main>
-    );
+          </div>
+        </section>
+      </div>
+    </main>
+  );
 }

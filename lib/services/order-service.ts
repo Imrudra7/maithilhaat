@@ -128,8 +128,8 @@ class OrderService {
         orderId: string
     ): Promise<OrderResponse> {
 
-        const response = await apiClient.patch(
-            `/order/api/${orderId}/cancel`
+        const response = await apiClient.delete(
+            `/order/api/${orderId}`
         );
 
         return response.data.data;
