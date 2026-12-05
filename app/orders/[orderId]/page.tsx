@@ -291,10 +291,13 @@ export default function OrderDetailsPage() {
       notify.success("Order cancelled", {
         description: "Your order has been cancelled successfully.",
       });
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Cancel order failed:", error);
+      const apiMsg =
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        "Orders already in dispatch cannot be cancelled online.";
       notify.error("Unable to cancel order", {
-        description: "Orders already in dispatch cannot be cancelled online.",
+        description: apiMsg,
       });
     } finally {
       setIsCancelling(false);
@@ -326,9 +329,14 @@ export default function OrderDetailsPage() {
       setOrder(updated);
       setEditingAddress(false);
       notify.success("Shipping address updated");
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Address update failed:", error);
-      notify.error("Could not update delivery address");
+      const apiMsg =
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        "Could not update delivery address";
+      notify.error("Could not update delivery address", {
+        description: apiMsg,
+      });
     } finally {
       setSavingAddress(false);
     }

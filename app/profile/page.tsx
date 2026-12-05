@@ -3,9 +3,8 @@
 import Image from "next/image";
 import { userService } from "@/lib/services/user-service";
 import { UserProfileResponse, UserProfileRequest } from "@/types/user";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import {
-  Camera,
   CheckCircle2,
   Heart,
   Home,
@@ -51,8 +50,6 @@ export default function ProfilePage() {
   const [bio, setBio] = useState("");
   const [addresses, setAddresses] = useState<string[]>([]);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const fetchProfileData = () => {
@@ -64,7 +61,7 @@ export default function ProfilePage() {
         setPhoneNumber(data.phoneNumber ?? "");
         setBio(data.bio ?? "");
         setAddresses(data.addresses ?? []);
-        setPreviewUrl(data.avatarUrl ?? null);
+        setPreviewUrl(data.profilePhotoUrl ?? data.avatarUrl ?? null);
         setLoading(false);
       })
       .catch((err) => {
@@ -76,14 +73,6 @@ export default function ProfilePage() {
   useEffect(() => {
     fetchProfileData();
   }, []);
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      setPreviewUrl(URL.createObjectURL(file));
-    }
-  };
 
   const handleSave = async () => {
     setSubmitLoading(true);
@@ -97,11 +86,6 @@ export default function ProfilePage() {
       };
 
       await userService.updateUserProfile(updatePayload);
-
-      if (selectedFile) {
-        const formData = new FormData();
-        formData.append("file", selectedFile);
-      }
 
       fetchProfileData();
       setIsEditing(false);
@@ -176,14 +160,6 @@ export default function ProfilePage() {
   return (
     <main className="min-h-screen bg-[#09090b] py-8 md:py-10">
       <div className="mx-auto max-w-5xl space-y-6 px-4">
-        <input
-          type="file"
-          ref={fileInputRef}
-          onChange={handleImageChange}
-          accept="image/*"
-          className="hidden"
-        />
-
         {/* Hero Account Overview */}
         <section className="mh-surface-elevated relative overflow-hidden rounded-2xl p-6 sm:p-8">
           <div className="mh-accent-line absolute inset-x-0 top-0 h-px" />
@@ -226,21 +202,13 @@ export default function ProfilePage() {
 
           <div className="-mt-12 flex flex-col items-center gap-5 px-6 pb-6 text-center sm:flex-row sm:items-end sm:text-left">
             <div
-              onClick={() => isEditing && fileInputRef.current?.click()}
-              className={`group relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-[#09090b] bg-zinc-800 shadow-xl ${
-                isEditing ? "cursor-pointer ring-2 ring-indigo-500" : ""
-              }`}
+              className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-[#09090b] bg-zinc-800 shadow-xl"
             >
               {previewUrl ? (
                 <Image src={previewUrl} alt="avatar" fill className="object-cover" />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-indigo-500/20 font-mono text-2xl font-bold uppercase text-indigo-300">
                   {fullName.charAt(0) || "M"}
-                </div>
-              )}
-              {isEditing && (
-                <div className="absolute inset-0 flex items-center justify-center bg-zinc-950/70 opacity-0 transition-opacity group-hover:opacity-100">
-                  <Camera className="h-5 w-5 text-white" />
                 </div>
               )}
             </div>

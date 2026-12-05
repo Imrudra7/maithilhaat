@@ -22,7 +22,7 @@ export const productService = {
 
         const response =
             await apiClient.get<MaithilResponse<ProductResponse>>(
-                `${productUrl}/${id}`
+                `${productUrl}/public/${id}`
             );
 
         return normalizeProduct(response.data.data);
@@ -51,7 +51,7 @@ export const productService = {
         const response =
             await apiClient.get<
                 MaithilResponse<MerchantResponse>
-            >(`${productUrl}/merchant/${id}`);
+            >(`${productUrl}/public/merchant/${id}`);
 
         return response.data.data;
     },

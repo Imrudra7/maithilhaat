@@ -2,29 +2,41 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 
 const apiClient = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_GATEWAY_URL,
+  baseURL: process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://localhost:8083',
   withCredentials: true,
 });
-// src/lib/api-client.ts
+
+interface RetryableRequestConfig extends InternalAxiosRequestConfig {
+  _retry?: boolean;
+}
+
+let refreshPromise: Promise<void> | null = null;
 
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
-    const originalRequest = error.config as any;
+    const originalRequest = error.config as RetryableRequestConfig | undefined;
+    if (!originalRequest) {
+      return Promise.reject(error);
+    }
 
-    // 🛑 IN PATHS PAR KABHI RETRY MAT KARO
     const skipPaths = ['/auth/refresh', '/auth/login', '/auth/logout'];
-    const isSkipPath = skipPaths.some(path => originalRequest.url?.includes(path));
+    const isSkipPath = skipPaths.some((path) => originalRequest.url?.includes(path));
 
     if (error.response?.status === 401 && !originalRequest._retry && !isSkipPath) {
       originalRequest._retry = true;
       try {
-        // Naya token lene ki koshish
-        await axios.post(`${apiClient.defaults.baseURL}/auth/refresh`, {}, { withCredentials: true });
-        return apiClient(originalRequest); // Purani request fir se try karo
+        if (!refreshPromise) {
+          refreshPromise = axios
+            .post(`${apiClient.defaults.baseURL}/auth/refresh`, {}, { withCredentials: true })
+            .then(() => undefined)
+            .finally(() => {
+              refreshPromise = null;
+            });
+        }
+        await refreshPromise;
+        return apiClient(originalRequest);
       } catch (refreshError) {
-        // Agar refresh fail ho gaya (401), toh chup-chap error bhej do
-        // Taaki AuthContext user ko logout kar sake
         return Promise.reject(refreshError);
       }
     }

@@ -95,9 +95,12 @@ function LoginContent() {
       const redirectPath = getSafeRedirectPath();
       if (redirectPath) {
         router.replace(redirectPath);
-      } else if (response.roles.includes("ADMIN")) {
-        router.replace("/admin/dashboard");
       } else {
+        if (response.roles.includes("ADMIN")) {
+          notify.info("Admin session active", {
+            description: "Use HaatManager portal for administrative workflows.",
+          });
+        }
         router.replace("/");
       }
     } catch (error: unknown) {

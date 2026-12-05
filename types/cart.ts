@@ -14,7 +14,7 @@ export interface AddCartItemRequest {
 export interface UpdateCartItemRequest {
     cartItemId: string;
     quantity?: number;
-    method?: string; // INCREASE / DECREASE
+    method?: string; // CART_INCREASE_ITEM / CART_DECREASE_ITEM
 }
 
 /* =========================

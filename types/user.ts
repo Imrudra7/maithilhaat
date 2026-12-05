@@ -14,7 +14,8 @@ export interface UserProfileResponse {
   email: string;
   phoneNumber: string;
   addresses: string[];
-  avatarUrl: string;
+  profilePhotoUrl?: string | null;
+  avatarUrl?: string;
   createdAt: Date;
   updatedAt: Date;
   notification: Record<string, string>;

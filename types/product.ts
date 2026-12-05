@@ -27,9 +27,9 @@ export interface ProductResponse {
   active?: boolean;
   isActive: boolean;
   createdAt: string;
+  updatedAt?: string;
   variants: ProductVariantResponse[];
 }
-
 
 export interface CategoryResponse {
   id: string;
@@ -45,26 +45,10 @@ export interface MerchantResponse {
   name: string;
   merchantCode: string;
   isActive: boolean;
+  bio?: string;
+  location?: string;
+  contactNumber?: string;
+  profileImageUrl?: string;
+  businessType?: string;
   createdAt: string;
 }
-
-// src/types/product.ts
-
-export interface ProductResponse {
-  id: string;
-  name: string;
-  slug: string;
-  description: string;
-  categoryId: string;
-  merchantId: string;
-  type: ProductType;
-  attributes: Record<string, ProductAttributeValue>;
-  imageUrl: string;
-  active?: boolean;
-  isActive: boolean;
-  createdAt: string;
-  updatedAt?: string;
-  variants: ProductVariantResponse[];
-}
-
-//export type Product = ProductResponse;

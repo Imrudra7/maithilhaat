@@ -133,9 +133,12 @@ export default function CartPage() {
     try {
       const updated = await cartService.deleteItem({ cartItemId });
       setCart(updated);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Remove item failed:", error);
-      notify.error("Could not remove item from cart");
+      const apiMsg =
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        "Could not remove item from cart";
+      notify.error("Could not remove item from cart", { description: apiMsg });
     } finally {
       setItemPending(cartItemId, false);
     }
@@ -157,12 +160,15 @@ export default function CartPage() {
       const updated = await cartService.updateCart({
         cartItemId,
         quantity: 1,
-        method: delta > 0 ? "INCREASE" : "DECREASE",
+        method: delta > 0 ? "CART_INCREASE_ITEM" : "CART_DECREASE_ITEM",
       });
       setCart(updated);
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Quantity update failed:", error);
-      notify.error("Could not update quantity");
+      const apiMsg =
+        (error as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+        "Could not update quantity";
+      notify.error("Could not update quantity", { description: apiMsg });
     } finally {
       setItemPending(cartItemId, false);
     }

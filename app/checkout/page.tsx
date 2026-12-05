@@ -97,6 +97,7 @@ export default function CheckoutPage() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [streetAddress, setStreetAddress] = useState("");
   const [city, setCity] = useState("");
+  const [stateName, setStateName] = useState("Bihar");
   const [pincode, setPincode] = useState("");
   const [existingEmail, setExistingEmail] = useState("");
 
@@ -256,7 +257,8 @@ export default function CheckoutPage() {
       return;
     }
 
-    const formattedAddress = `${cleanStreet}, ${cleanCity}, Bihar - ${cleanPincode}`;
+    const cleanState = stateName.trim() || "Bihar";
+    const formattedAddress = `${cleanStreet}, ${cleanCity}, ${cleanState} - ${cleanPincode}`;
     const updatedAddresses = [formattedAddress, ...savedAddresses];
 
     setSubmitLoading(true);
@@ -306,6 +308,8 @@ export default function CheckoutPage() {
       const cleanCity = city.trim();
       const cleanPincode = pincode.replace(/\D/g, "");
 
+      const cleanState = stateName.trim() || "Bihar";
+
       if (!cleanStreet || !cleanCity || !/^\d{6}$/.test(cleanPincode)) {
         notify.warning("Complete shipping address & 6-digit pincode required");
         setStep(1);
@@ -317,7 +321,7 @@ export default function CheckoutPage() {
         phoneNumber: cleanPhone,
         addressLine1: cleanStreet,
         city: cleanCity,
-        state: "Bihar",
+        state: cleanState,
         country: "India",
         postalCode: cleanPincode,
       };
@@ -338,7 +342,7 @@ export default function CheckoutPage() {
         phoneNumber: cleanPhone,
         addressLine1: selectedAddress.trim(),
         city: parsed.city,
-        state: "Bihar",
+        state: stateName.trim() || "Bihar",
         country: "India",
         postalCode: parsed.postalCode,
       };
@@ -819,6 +823,17 @@ export default function CheckoutPage() {
                       </div>
 
                       <div className="space-y-1.5">
+                        <Label className="font-mono text-[11px] uppercase text-zinc-400">
+                          State
+                        </Label>
+                        <Input
+                          value={stateName}
+                          onChange={(e) => setStateName(e.target.value)}
+                          placeholder="State (e.g., Bihar)"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5 md:col-span-2">
                         <Label className="font-mono text-[11px] uppercase text-zinc-400">
                           Pincode
                         </Label>
