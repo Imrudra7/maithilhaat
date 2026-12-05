@@ -10,6 +10,7 @@ export interface PlaceOrderRequest {
     state: string;
     country: string;
     postalCode: string;
+    pendingOrderId?: string;
 }
 
 export interface OrderAddressResponse {
@@ -22,6 +23,7 @@ export interface OrderAddressResponse {
     state: string;
     country: string;
     postalCode: string;
+    pendingOrderId?: string;
 }
 
 export interface OrderItemResponse {
@@ -49,6 +51,8 @@ export interface OrderResponse {
     orderId: string;
 
     status: string;
+
+    paymentStatus?: string;
 
     address: OrderAddressResponse;
 
@@ -133,6 +137,14 @@ class OrderService {
         );
 
         return response.data.data;
+    }
+
+    async getActivePendingOrder(): Promise<OrderResponse | null> {
+        const response = await apiClient.get(
+            "/order/api/pending-checkout"
+        );
+
+        return response.data.data ?? null;
     }
 }
 

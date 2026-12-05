@@ -34,7 +34,15 @@ interface RazorpayOptions {
 interface RazorpayInstance {
     open: () => void;
     close?: () => void;
-    on: (event: string, callback: (response: any) => void) => void;
+    on: (event: string, callback: (response: RazorpayFailureResponse) => void) => void;
+}
+
+interface RazorpayFailureResponse {
+    error?: {
+        description?: string;
+        code?: string;
+        reason?: string;
+    };
 }
 
 declare global {
@@ -118,11 +126,15 @@ function loadRazorpayScript(): Promise<boolean> {
     });
 }
 
+export type RazorpayCheckoutResult =
+    | { status: "verified" }
+    | { status: "dismissed" };
+
 export async function openRazorpay(
     payment: PaymentResponse,
-    onSuccess: () => void,
+    onSuccess?: () => void,
     prefill?: RazorpayCustomerPrefill
-) {
+): Promise<RazorpayCheckoutResult> {
     cleanupRazorpay();
 
     const isLoaded = await loadRazorpayScript();
@@ -135,7 +147,7 @@ export async function openRazorpay(
         throw new Error("Razorpay Key is missing from payment details.");
     }
 
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<RazorpayCheckoutResult>((resolve, reject) => {
         let isSettled = false;
 
         const handleSuccess = async (response: RazorpaySuccessResponse) => {
@@ -150,8 +162,8 @@ export async function openRazorpay(
                     providerSignature: response.razorpay_signature,
                 }, crypto.randomUUID());
 
-                onSuccess();
-                resolve();
+                onSuccess?.();
+                resolve({ status: "verified" });
             } catch (error) {
                 reject(error);
             }
@@ -161,11 +173,10 @@ export async function openRazorpay(
             if (isSettled) return;
             isSettled = true;
             activeRazorpayInstance = null;
-            console.log("Payment modal dismissed");
-            resolve();
+            resolve({ status: "dismissed" });
         };
 
-        const handleFailure = (response: any) => {
+        const handleFailure = (response: RazorpayFailureResponse) => {
             if (isSettled) return;
             isSettled = true;
             activeRazorpayInstance = null;

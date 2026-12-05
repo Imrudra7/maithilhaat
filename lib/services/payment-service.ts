@@ -88,6 +88,26 @@ class PaymentService {
         return response.data.data;
     }
 
+    async createCodPayment(
+        request: CreatePaymentRequest,
+        idempotencyKey: string
+    ): Promise<PaymentResponse> {
+
+        const response = await apiClient.post<
+            MaithilResponse<PaymentResponse>
+        >(
+            "/payment/api/cod",
+            request,
+            {
+                headers: {
+                    "Idempotency-Key": idempotencyKey
+                }
+            }
+        );
+
+        return response.data.data;
+    }
+
     async getPayment(
         paymentId: string
     ): Promise<PaymentResponse> {

@@ -12,6 +12,7 @@ function PaymentReturnContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const orderIdParam = searchParams.get("client_order_id");
   const [message, setMessage] = useState("Verifying your payment...");
   const [error, setError] = useState(false);
 
@@ -107,7 +108,9 @@ function PaymentReturnContent() {
           </Button>
           {error && (
             <Button asChild size="sm">
-              <Link href="/checkout">Retry Checkout</Link>
+              <Link href={orderIdParam ? `/orders/${orderIdParam}` : "/checkout"}>
+                Retry Payment
+              </Link>
             </Button>
           )}
         </div>

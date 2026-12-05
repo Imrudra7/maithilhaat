@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   CheckCircle2,
   ChevronRight,
   CreditCard,
@@ -13,6 +14,7 @@ import {
   ShieldCheck,
   Sparkles,
   Truck,
+  XCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +26,7 @@ import { useAuth } from "@/context/AuthContext";
 import { notify } from "@/lib/notify";
 import { cartService } from "@/lib/services/cart-service";
 import { userService } from "@/lib/services/user-service";
-import { orderService, PlaceOrderRequest } from "@/lib/services/order-service";
+import { orderService, OrderResponse, PlaceOrderRequest } from "@/lib/services/order-service";
 import { paymentService } from "@/lib/services/payment-service";
 import { openRazorpay, cleanupRazorpay } from "@/lib/payment/razorpay";
 import { CartResponse } from "@/types/cart";
@@ -112,7 +114,12 @@ export default function CheckoutPage() {
     "Waiting for payment confirmation..."
   );
 
+  const [pendingOrder, setPendingOrder] = useState<OrderResponse | null>(null);
+  const [paymentNotice, setPaymentNotice] = useState<string | null>(null);
+  const [cancellingPending, setCancellingPending] = useState(false);
+
   const isPlacingOrderRef = useRef(false);
+  const checkoutOrderKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -130,9 +137,10 @@ export default function CheckoutPage() {
 
     const loadCheckoutData = async () => {
       try {
-        const [cartData, profileData] = await Promise.all([
+        const [cartData, profileData, activePending] = await Promise.all([
           cartService.getCart(),
           userService.getUserProfile(),
+          orderService.getActivePendingOrder().catch(() => null),
         ]);
 
         if (!cartData?.items || cartData.items.length === 0) {
@@ -153,6 +161,13 @@ export default function CheckoutPage() {
           setSelectedAddress(addrs[0]);
         } else {
           setShowNewAddressForm(true);
+        }
+
+        if (activePending?.orderId) {
+          setPendingOrder(activePending);
+          setPaymentNotice(
+            `You have an unpaid checkout session (Order #${activePending.orderId.slice(0, 8).toUpperCase()}). Retrying or switching payment method will reuse this order — no duplicate order will be created.`
+          );
         }
       } catch (error) {
         console.error("Failed to load checkout data:", error);
@@ -343,10 +358,22 @@ export default function CheckoutPage() {
     }
 
     setSubmitLoading(true);
+    setPaymentNotice(null);
 
     try {
-      const orderKey = crypto.randomUUID();
-      const order = await orderService.placeOrder(orderAddressPayload, orderKey);
+      if (pendingOrder?.orderId) {
+        orderAddressPayload.pendingOrderId = pendingOrder.orderId;
+      }
+      if (!checkoutOrderKeyRef.current) {
+        checkoutOrderKeyRef.current = crypto.randomUUID();
+      }
+      const order = await orderService.placeOrder(
+        orderAddressPayload,
+        checkoutOrderKeyRef.current
+      );
+      // Persist immediately so any payment failure/dismiss/retry reuses this exact orderId
+      setPendingOrder(order);
+
       const paymentKey = crypto.randomUUID();
 
       if (paymentMethod === "UPI") {
@@ -374,10 +401,12 @@ export default function CheckoutPage() {
         setIsRazorpayActive(true);
 
         try {
-          await openRazorpay(
+          const rzpResult = await openRazorpay(
             payment,
             () => {
               setSubmitLoading(true);
+              checkoutOrderKeyRef.current = null;
+              setPendingOrder(null);
               router.push(`/orders/${order.orderId}`);
             },
             {
@@ -385,13 +414,25 @@ export default function CheckoutPage() {
               contact: phoneNumber,
             }
           );
+
+          if (rzpResult.status === "dismissed") {
+            const shortId = order.orderId.slice(0, 8).toUpperCase();
+            setPaymentNotice(
+              `Razorpay window closed before completing payment for Order #${shortId}. Click below to retry Razorpay or switch to UPI — no duplicate order was created.`
+            );
+            notify.warning("Payment not completed", {
+              description: "You can retry Razorpay or switch to UPI on the same order.",
+            });
+          }
         } finally {
           setIsRazorpayActive(false);
         }
       } else {
-        await paymentService.createPayment({ orderId: order.orderId }, paymentKey);
-        notify.success("Order placed", {
-          description: "Cash on Delivery order has been created successfully.",
+        await paymentService.createCodPayment({ orderId: order.orderId }, paymentKey);
+        checkoutOrderKeyRef.current = null;
+        setPendingOrder(null);
+        notify.success("Order confirmed", {
+          description: "Cash on Delivery order has been confirmed successfully.",
         });
         router.push(`/orders/${order.orderId}`);
       }
@@ -406,16 +447,43 @@ export default function CheckoutPage() {
         error && typeof error === "object" && "response" in error
           ? (error as { response?: { data?: { message?: string } } }).response?.data
               ?.message
+          : error instanceof Error
+          ? error.message
           : undefined;
 
-      notify.error("Order could not be placed", {
+      setPaymentNotice(
+        apiMessage ||
+          "Payment gateway could not be started. Your order attempt is safely held — retry below or switch gateway without creating a duplicate."
+      );
+      notify.error("Payment did not start", {
         description:
           apiMessage ||
-          "Please try again. If payment was deducted, check your orders in a moment.",
+          "Please retry or switch payment method. If money was deducted, check Orders.",
       });
     } finally {
       setSubmitLoading(false);
       isPlacingOrderRef.current = false;
+    }
+  };
+
+  const handleCancelPendingOrder = async () => {
+    if (!pendingOrder?.orderId || cancellingPending) return;
+    setCancellingPending(true);
+    try {
+      await orderService.cancelOrder(pendingOrder.orderId);
+      setPendingOrder(null);
+      setPaymentNotice(null);
+      setUpiPaymentWaiting(false);
+      setUpiOrderId(null);
+      checkoutOrderKeyRef.current = null;
+      notify.info("Pending attempt cancelled", {
+        description: "Held stock has been released.",
+      });
+    } catch (err) {
+      console.error("Cancel pending checkout failed:", err);
+      notify.error("Could not cancel pending order attempt");
+    } finally {
+      setCancellingPending(false);
     }
   };
 
@@ -863,6 +931,32 @@ export default function CheckoutPage() {
                     </Label>
                   </RadioGroup>
 
+                  {paymentNotice && (
+                    <div className="flex flex-col gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-start gap-2.5 text-xs leading-5 text-amber-200">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                        <span>{paymentNotice}</span>
+                      </div>
+                      {pendingOrder && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={handleCancelPendingOrder}
+                          disabled={cancellingPending || submitLoading}
+                          className="shrink-0 border-amber-500/30 bg-zinc-950/60 text-amber-200 hover:bg-amber-500/15"
+                        >
+                          {cancellingPending ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <XCircle className="h-3.5 w-3.5" />
+                          )}
+                          Discard Session
+                        </Button>
+                      )}
+                    </div>
+                  )}
+
                   <Button
                     type="button"
                     size="lg"
@@ -876,9 +970,15 @@ export default function CheckoutPage() {
                       <ChevronRight className="h-4 w-4" />
                     )}
                     {submitLoading
-                      ? "Processing Order..."
+                      ? "Processing..."
                       : isRazorpayActive
                       ? "Opening Razorpay..."
+                      : pendingOrder
+                      ? paymentMethod === "RAZORPAY"
+                        ? `Retry ₹${totalPayable.toLocaleString()} with Razorpay`
+                        : paymentMethod === "UPI"
+                        ? `Retry ₹${totalPayable.toLocaleString()} via UPI`
+                        : `Confirm COD Order (₹${totalPayable.toLocaleString()})`
                       : paymentMethod === "RAZORPAY"
                       ? `Pay ₹${totalPayable.toLocaleString()} with Razorpay`
                       : paymentMethod === "UPI"

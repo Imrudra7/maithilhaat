@@ -29,6 +29,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { notify } from "@/lib/notify";
 import { orderService, OrderResponse } from "@/lib/services/order-service";
+import { paymentService } from "@/lib/services/payment-service";
+import { openRazorpay } from "@/lib/payment/razorpay";
 
 const fallbackImage = "/images/maithil-art-gallery-hero.png";
 
@@ -77,7 +79,7 @@ function formatDate(dateStr: string) {
 }
 
 function getOrderStatusInfo(status: string) {
-  const s = (status || "").toUpperCase();
+  const s = (status || "").toUpperCase().replace(/^ORDER_/, "");
   if (s === "DELIVERED") {
     return {
       label: "Delivered",
@@ -163,6 +165,7 @@ export default function OrderDetailsPage() {
 
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isRetryingPayment, setIsRetryingPayment] = useState<"RAZORPAY" | "UPI" | null>(null);
 
   const [editingAddress, setEditingAddress] = useState(false);
   const [savingAddress, setSavingAddress] = useState(false);
@@ -208,12 +211,75 @@ export default function OrderDetailsPage() {
     const discounted = Number(order.discountedItemTotalAmount ?? subtotal);
     const savings = Math.max(0, subtotal - discounted);
     const updatedDate = formatDate(order.updatedAt || order.createdAt);
-    const canModifyOrder = ["PENDING_PAYMENT", "CREATED", "CONFIRMED", "PAID"].includes(
-      (order.status || "").toUpperCase()
+    const normalizedStatus = (order.status || "").toUpperCase().replace(/^ORDER_/, "");
+    const normalizedPaymentStatus = (order.paymentStatus || "").toUpperCase();
+    const canModifyOrder = ["PENDING_PAYMENT", "PAYMENT_PENDING", "CREATED", "CONFIRMED", "PAID"].includes(
+      normalizedStatus
     );
+    const canRetryPayment =
+      ["PAYMENT_PENDING", "CREATED", "PENDING_PAYMENT", "PAYMENT_FAILED"].includes(normalizedStatus) &&
+      !["PAYMENT_SUCCESS", "COD_PENDING", "COD_CONFIRMED"].includes(normalizedPaymentStatus);
 
-    return { statusMeta, totalPieces, subtotal, savings, updatedDate, canModifyOrder };
+    return { statusMeta, totalPieces, subtotal, savings, updatedDate, canModifyOrder, canRetryPayment };
   }, [order]);
+
+  const handleRetryPayment = async (gateway: "RAZORPAY" | "UPI") => {
+    if (!order || isRetryingPayment) return;
+
+    const paymentWindow = gateway === "UPI" ? window.open("about:blank", "_blank") : null;
+    if (gateway === "UPI" && !paymentWindow) {
+      notify.warning("Popup blocked", {
+        description: "Please allow popups for MaithilHaat to open UPI checkout.",
+      });
+      return;
+    }
+
+    setIsRetryingPayment(gateway);
+    try {
+      const idempKey = crypto.randomUUID();
+      if (gateway === "RAZORPAY") {
+        const payment = await paymentService.createPayment({ orderId: order.orderId }, idempKey);
+        const result = await openRazorpay(
+          payment,
+          async () => {
+            const refreshed = await orderService.getOrder(order.orderId);
+            setOrder(refreshed);
+            notify.success("Payment verified & order confirmed!");
+          },
+          {
+            name: order.address?.fullName,
+            contact: order.address?.phoneNumber,
+          }
+        );
+        if (result.status === "dismissed") {
+          notify.warning("Payment window closed before completion.");
+        }
+      } else {
+        const payment = await paymentService.createPaymentUPIGateway(
+          { orderId: order.orderId },
+          idempKey
+        );
+        const paymentUrl = payment.upiPaymentResponse?.paymentUrl;
+        if (!paymentUrl) {
+          throw new Error("Payment URL was not received from gateway.");
+        }
+        paymentWindow!.location.replace(paymentUrl);
+        notify.info("UPI tab opened", {
+          description: "Complete payment in the new tab and refresh status.",
+        });
+      }
+    } catch (error) {
+      if (paymentWindow && !paymentWindow.closed) {
+        paymentWindow.close();
+      }
+      console.error("Retry payment failed:", error);
+      notify.error("Could not start payment", {
+        description: "Please try again or choose the alternate payment method.",
+      });
+    } finally {
+      setIsRetryingPayment(null);
+    }
+  };
 
   const handleCancelOrder = async () => {
     if (!order || isCancelling) return;
@@ -331,6 +397,38 @@ export default function OrderDetailsPage() {
                     {order.orderId}
                   </span>
                 </div>
+
+                {summary.canRetryPayment && (
+                  <>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={isRetryingPayment !== null}
+                      onClick={() => handleRetryPayment("RAZORPAY")}
+                    >
+                      {isRetryingPayment === "RAZORPAY" ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <CreditCard className="h-3.5 w-3.5" />
+                      )}
+                      Pay with Razorpay
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={isRetryingPayment !== null}
+                      onClick={() => handleRetryPayment("UPI")}
+                    >
+                      {isRetryingPayment === "UPI" ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <CreditCard className="h-3.5 w-3.5" />
+                      )}
+                      Pay via UPI
+                    </Button>
+                  </>
+                )}
 
                 {summary.canModifyOrder && !confirmCancel && (
                   <Button

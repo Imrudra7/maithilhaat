@@ -58,7 +58,7 @@ function formatDate(dateStr: string) {
 }
 
 function getStatusMeta(status: string) {
-  const s = (status || "").toUpperCase();
+  const s = (status || "").toUpperCase().replace(/^ORDER_/, "");
   if (s === "DELIVERED") {
     return {
       label: "Delivered",
