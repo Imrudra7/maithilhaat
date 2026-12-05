@@ -8,6 +8,7 @@ import { WishlistProvider } from "@/context/WishlistContext";
 import Footer from "@/components/navigation/Footer";
 import { Toaster } from "@/components/ui/sonner";
 import ScrollProgress from "@/components/motion/ScrollProgress";
+import ScrollToTop from "@/components/navigation/ScrollToTop";
 import Script from "next/script";
 
 const inter = Inter({
@@ -53,10 +54,11 @@ export default function RootLayout({
           <WishlistProvider>
             <div className="relative flex min-h-screen flex-col pb-16 lg:pb-0">
               <ScrollProgress />
+              <ScrollToTop />
               <Navbar />
-              <main className="flex flex-1 flex-col">
+              <div className="flex flex-1 flex-col">
                 <div className="flex-1">{children}</div>
-              </main>
+              </div>
               <Footer />
               <MobileBottomNav />
               <Toaster position="top-center" />

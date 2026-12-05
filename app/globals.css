@@ -91,7 +91,7 @@
   html {
     color-scheme: dark;
     overflow-x: clip;
-    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
     -webkit-tap-highlight-color: transparent;
   }
 
