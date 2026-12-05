@@ -164,8 +164,22 @@ export async function openRazorpay(
 
                 onSuccess?.();
                 resolve({ status: "verified" });
-            } catch (error) {
-                reject(error);
+            } catch {
+                try {
+                    const latest = await paymentService.getPaymentByOrder(payment.orderId);
+                    if (latest?.status === "PAYMENT_SUCCESS") {
+                        onSuccess?.();
+                        resolve({ status: "verified" });
+                        return;
+                    }
+                } catch {
+                    // Fallback check failed; surface verification error cleanly
+                }
+                const verifyError = new Error(
+                    "Payment received, but confirmation is taking longer. Please check your Orders page before retrying."
+                ) as Error & { stage?: string };
+                verifyError.stage = "verify";
+                reject(verifyError);
             }
         };
 

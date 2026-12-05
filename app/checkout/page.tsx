@@ -359,6 +359,7 @@ export default function CheckoutPage() {
 
     setSubmitLoading(true);
     setPaymentNotice(null);
+    let currentOrderId: string | null = pendingOrder?.orderId ?? null;
 
     try {
       if (pendingOrder?.orderId) {
@@ -371,6 +372,7 @@ export default function CheckoutPage() {
         orderAddressPayload,
         checkoutOrderKeyRef.current
       );
+      currentOrderId = order.orderId;
       // Persist immediately so any payment failure/dismiss/retry reuses this exact orderId
       setPendingOrder(order);
 
@@ -443,6 +445,26 @@ export default function CheckoutPage() {
       setUpiPaymentWaiting(false);
       console.error("Error processing order:", error);
 
+      const errStage =
+        error && typeof error === "object" && "stage" in error
+          ? (error as { stage?: string }).stage
+          : undefined;
+
+      if (errStage === "verify" && currentOrderId) {
+        try {
+          const latest = await paymentService.getPaymentByOrder(currentOrderId);
+          if (latest?.status === "PAYMENT_SUCCESS") {
+            checkoutOrderKeyRef.current = null;
+            setPendingOrder(null);
+            notify.success("Payment verified & order confirmed!");
+            router.push(`/orders/${currentOrderId}`);
+            return;
+          }
+        } catch {
+          // Proceed with verification warning below
+        }
+      }
+
       const apiMessage =
         error && typeof error === "object" && "response" in error
           ? (error as { response?: { data?: { message?: string } } }).response?.data
@@ -451,15 +473,27 @@ export default function CheckoutPage() {
           ? error.message
           : undefined;
 
-      setPaymentNotice(
-        apiMessage ||
-          "Payment gateway could not be started. Your order attempt is safely held — retry below or switch gateway without creating a duplicate."
-      );
-      notify.error("Payment did not start", {
-        description:
+      if (errStage === "verify") {
+        setPaymentNotice(
           apiMessage ||
-          "Please retry or switch payment method. If money was deducted, check Orders.",
-      });
+            "Your payment was submitted, but confirmation is still syncing. Check Orders before retrying."
+        );
+        notify.warning("Verifying your payment", {
+          description:
+            apiMessage ||
+            "If money was deducted, your order will update automatically in Orders.",
+        });
+      } else {
+        setPaymentNotice(
+          apiMessage ||
+            "Payment gateway could not be started. Your order attempt is safely held — retry below or switch gateway without creating a duplicate."
+        );
+        notify.error("Payment did not start", {
+          description:
+            apiMessage ||
+            "Please retry or switch payment method. If money was deducted, check Orders.",
+        });
+      }
     } finally {
       setSubmitLoading(false);
       isPlacingOrderRef.current = false;
