@@ -49,12 +49,19 @@ export const authService = {
 
   resetPassword: async (
     token: string,
-    newPassword: string
+    newPassword: string,
+    logoutAllDevices: boolean = false
   ): Promise<{ status: string; message: string }> => {
     const response = await apiClient.post('/auth/reset-password', {
       token,
       newPassword,
+      logoutAllDevices,
     });
+    return response.data;
+  },
+
+  googleLogin: async (credential: string): Promise<LoginResponse & { linkedExistingAccount?: boolean; newUser?: boolean }> => {
+    const response = await apiClient.post('/auth/oauth/google', { credential });
     return response.data;
   }
 };

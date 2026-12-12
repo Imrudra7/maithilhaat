@@ -51,6 +51,7 @@ function ResetPasswordContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [logoutAllDevices, setLogoutAllDevices] = useState(false);
 
   const form = useForm<z.infer<typeof resetSchema>>({
     resolver: zodResolver(resetSchema),
@@ -83,7 +84,7 @@ function ResetPasswordContent() {
     if (!token) return;
     setIsSubmitting(true);
     try {
-      const res = await authService.resetPassword(token, values.newPassword);
+      const res = await authService.resetPassword(token, values.newPassword, logoutAllDevices);
       setCompleted(true);
       notify.success("Password updated", { description: res.message });
       window.setTimeout(() => {
@@ -222,6 +223,23 @@ function ResetPasswordContent() {
                     </FormItem>
                   )}
                 />
+
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/[0.08] bg-zinc-950/50 p-3 text-xs text-zinc-300 hover:border-white/[0.14]">
+                  <input
+                    type="checkbox"
+                    checked={logoutAllDevices}
+                    onChange={(e) => setLogoutAllDevices(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-zinc-600 bg-zinc-900 accent-indigo-500"
+                  />
+                  <span>
+                    <span className="font-medium text-zinc-200">
+                      Log out from all signed-in devices
+                    </span>
+                    <span className="mt-0.5 block text-[11px] text-zinc-500">
+                      Sign out active sessions on other browsers and phones after resetting your password.
+                    </span>
+                  </span>
+                </label>
 
                 <Button
                   type="submit"

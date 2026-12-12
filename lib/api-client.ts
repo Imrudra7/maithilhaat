@@ -20,7 +20,7 @@ apiClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    const skipPaths = ['/auth/refresh', '/auth/login', '/auth/logout', '/auth/forgot-password', '/auth/reset-password'];
+    const skipPaths = ['/auth/refresh', '/auth/login', '/auth/logout', '/auth/forgot-password', '/auth/reset-password', '/auth/oauth/'];
     const isSkipPath = skipPaths.some((path) => originalRequest.url?.includes(path));
 
     if (error.response?.status === 401 && !originalRequest._retry && !isSkipPath) {

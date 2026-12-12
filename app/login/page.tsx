@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { authService } from "@/lib/services/auth-service";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { useAuth } from "@/context/AuthContext";
 import { notify } from "@/lib/notify";
 import { Eye, EyeOff, Loader2, LockKeyhole, LogIn, Mail, Sparkles } from "lucide-react";
@@ -264,6 +265,19 @@ function LoginContent() {
                   </Button>
                 </form>
               </Form>
+
+              <div className="my-5 flex items-center gap-3">
+                <div className="h-px flex-1 bg-white/[0.08]" />
+                <span className="text-[11px] uppercase tracking-wider text-zinc-500">
+                  or continue with
+                </span>
+                <div className="h-px flex-1 bg-white/[0.08]" />
+              </div>
+
+              <GoogleSignInButton
+                text="continue_with"
+                redirectPath={getSafeRedirectPath()}
+              />
             </div>
 
             <p className="text-center text-sm text-zinc-400">
