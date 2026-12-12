@@ -396,7 +396,7 @@ export default function Navbar() {
               <Skeleton className="h-9 w-full rounded-lg" />
             </div>
           ) : isLoggedIn ? (
-            <DropdownMenu>
+            <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
