@@ -30,6 +30,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { notify } from "@/lib/notify";
 import { orderService, OrderResponse } from "@/lib/services/order-service";
+import { cartService } from "@/lib/services/cart-service";
 import { paymentService } from "@/lib/services/payment-service";
 import { openRazorpay } from "@/lib/payment/razorpay";
 import { printOrderInvoice } from "@/lib/invoice/printOrderInvoice";
@@ -247,6 +248,7 @@ export default function OrderDetailsPage() {
             const refreshed = await orderService.getOrder(order.orderId);
             setOrder(refreshed);
             notify.success("Payment verified & order confirmed!");
+      cartService.markCartCleared();
           },
           {
             name: order.address?.fullName,

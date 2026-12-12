@@ -412,6 +412,22 @@ export const cartService = {
         return response.data.data;
     },
 
+    /** Call after a successful payment: backend clears cart async, so zero the badge instantly and re-sync shortly after. */
+    markCartCleared: (): void => {
+        if (typeof window === 'undefined') return;
+        window.dispatchEvent(
+            new CustomEvent('maithilhaat:cart-updated', {
+                detail: { action: 'clear', count: 0, cart: null },
+            })
+        );
+        [1500, 4000].forEach((ms) =>
+            window.setTimeout(
+                () => window.dispatchEvent(new CustomEvent('maithilhaat:cart-refresh')),
+                ms
+            )
+        );
+    },
+
     validateCoupon: async (
         code: string,
         orderAmount: number

@@ -209,6 +209,7 @@ export default function CheckoutPage() {
         if (payment.status === "PAYMENT_SUCCESS") {
           setUpiPollingMessage("Payment confirmed! Redirecting to order details...");
           notify.success("UPI Payment Confirmed");
+        cartService.markCartCleared();
           router.replace(`/orders/${upiOrderId}`);
           return;
         }
@@ -426,7 +427,8 @@ export default function CheckoutPage() {
               setSubmitLoading(true);
               checkoutOrderKeyRef.current = null;
               setPendingOrder(null);
-              router.push(`/orders/${order.orderId}`);
+              cartService.markCartCleared();
+        router.push(`/orders/${order.orderId}`);
             },
             {
               name: fullName || "MaithilHaat Customer",
@@ -453,6 +455,7 @@ export default function CheckoutPage() {
         notify.success("Order confirmed", {
           description: "Cash on Delivery order has been confirmed successfully.",
         });
+        cartService.markCartCleared();
         router.push(`/orders/${order.orderId}`);
       }
     } catch (error: unknown) {
@@ -474,6 +477,7 @@ export default function CheckoutPage() {
             checkoutOrderKeyRef.current = null;
             setPendingOrder(null);
             notify.success("Payment verified & order confirmed!");
+          cartService.markCartCleared();
             router.push(`/orders/${currentOrderId}`);
             return;
           }

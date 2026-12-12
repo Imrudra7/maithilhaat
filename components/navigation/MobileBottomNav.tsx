@@ -22,21 +22,27 @@ export default function MobileBottomNav() {
     }
 
     let active = true;
-    cartService
-      .getCart()
-      .then((cart) => {
-        if (!active) return;
-        const distinct = new Set((cart?.items ?? []).map((i) => i.productId)).size;
-        setCartCount(distinct);
-      })
-      .catch(() => {
-        if (active) setCartCount(0);
-      });
+    const load = () =>
+      cartService
+        .getCart()
+        .then((cart) => {
+          if (!active) return;
+          const distinct = new Set((cart?.items ?? []).map((i) => i.productId)).size;
+          setCartCount(distinct);
+        })
+        .catch(() => {
+          if (active) setCartCount(0);
+        });
+    load();
+    window.addEventListener("focus", load);
+    window.addEventListener("maithilhaat:cart-refresh", load);
 
     return () => {
       active = false;
+      window.removeEventListener("focus", load);
+      window.removeEventListener("maithilhaat:cart-refresh", load);
     };
-  }, [authLoading, isLoggedIn]);
+  }, [authLoading, isLoggedIn, pathname]);
 
   useEffect(() => {
     const onCartUpdate = (event: Event) => {

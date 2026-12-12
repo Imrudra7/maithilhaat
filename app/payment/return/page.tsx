@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cartService } from "@/lib/services/cart-service";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_GATEWAY_URL;
 
@@ -48,6 +49,7 @@ function PaymentReturnContent() {
 
         if (payment.status === "PAYMENT_SUCCESS") {
           setMessage("Payment successful! Redirecting to your order...");
+        cartService.markCartCleared();
           router.replace(`/orders/${orderId}`);
           return;
         }

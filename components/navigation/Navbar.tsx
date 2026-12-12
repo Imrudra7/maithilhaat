@@ -87,10 +87,22 @@ export default function Navbar() {
 
     loadCartCount();
 
+    const onFocus = () => loadCartCount();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") loadCartCount();
+    };
+    const onRefresh = () => loadCartCount();
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("maithilhaat:cart-refresh", onRefresh);
+
     return () => {
       active = false;
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("maithilhaat:cart-refresh", onRefresh);
     };
-  }, [authLoading, isLoggedIn]);
+  }, [authLoading, isLoggedIn, pathname]);
 
   useEffect(() => {
     const handleCartUpdated = (event: Event) => {
