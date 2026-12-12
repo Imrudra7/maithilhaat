@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Clock,
   CreditCard,
+  Download,
   Loader2,
   MapPin,
   Package,
@@ -31,6 +32,7 @@ import { notify } from "@/lib/notify";
 import { orderService, OrderResponse } from "@/lib/services/order-service";
 import { paymentService } from "@/lib/services/payment-service";
 import { openRazorpay } from "@/lib/payment/razorpay";
+import { printOrderInvoice } from "@/lib/invoice/printOrderInvoice";
 
 const fallbackImage = "/images/maithil-art-gallery-hero.png";
 
@@ -405,6 +407,20 @@ export default function OrderDetailsPage() {
                     {order.orderId}
                   </span>
                 </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (!printOrderInvoice(order)) {
+                      notify.error("Pop-up blocked. Please allow pop-ups to download your invoice.");
+                    }
+                  }}
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Download Invoice
+                </Button>
 
                 {summary.canRetryPayment && (
                   <>
