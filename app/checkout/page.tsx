@@ -70,7 +70,7 @@ function parseSavedAddress(
 
 function CheckoutSkeleton() {
   return (
-    <main className="min-h-screen bg-[#09090b] py-8">
+    <main className="min-h-screen bg-background py-8">
       <div className="container mx-auto max-w-6xl space-y-6 px-4">
         <Skeleton className="h-40 w-full rounded-2xl" />
         <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
@@ -590,14 +590,14 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#09090b] py-6 sm:py-10">
+    <main className="min-h-screen bg-background py-6 sm:py-10">
       {upiPaymentWaiting && (
         <div className="container mx-auto mb-5 max-w-6xl px-3 sm:px-4">
           <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-indigo-500/30 bg-indigo-500/10 p-4 text-center backdrop-blur-xl sm:flex-row sm:text-left">
             <div className="flex items-center gap-3">
               <Loader2 className="h-5 w-5 shrink-0 animate-spin text-indigo-400" />
               <div>
-                <p className="text-sm font-semibold text-white">
+                <p className="text-sm font-semibold text-foreground">
                   Waiting for your UPI payment
                 </p>
                 <p className="text-xs text-zinc-300">
@@ -622,7 +622,7 @@ export default function CheckoutPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 px-4 backdrop-blur-md">
           <div className="mh-surface-elevated flex w-full max-w-sm flex-col items-center rounded-2xl p-6 text-center">
             <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
-            <h2 className="mt-4 text-lg font-semibold text-white">
+            <h2 className="mt-4 text-lg font-semibold text-foreground">
               Processing payment
             </h2>
             <p className="mt-1.5 text-sm text-zinc-400">
@@ -642,7 +642,7 @@ export default function CheckoutPage() {
                 <Sparkles className="h-3.5 w-3.5" />
                 Encrypted Checkout
               </div>
-              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-4xl">
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
                 Finalize your order
               </h1>
               <p className="mt-1.5 max-w-xl text-sm text-zinc-400">
@@ -661,7 +661,7 @@ export default function CheckoutPage() {
                   className={`min-w-0 rounded-xl border px-2 py-2 text-center sm:px-3 sm:py-2.5 ${
                     item.active
                       ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-200"
-                      : "border-white/[0.08] bg-zinc-900/60 text-zinc-500"
+                      : "border-foreground/[0.08] bg-zinc-900/60 text-zinc-500"
                   }`}
                 >
                   <item.Icon className="mx-auto h-4 w-4" />
@@ -682,7 +682,7 @@ export default function CheckoutPage() {
               className={`rounded-2xl border p-5 transition-opacity sm:p-6 ${
                 step === 1
                   ? "border-indigo-500/30 bg-zinc-900/75"
-                  : "border-white/[0.08] bg-zinc-900/40 opacity-75"
+                  : "border-foreground/[0.08] bg-zinc-900/40 opacity-75"
               }`}
             >
               <div className="mb-5 flex items-center justify-between gap-3">
@@ -696,7 +696,7 @@ export default function CheckoutPage() {
                   >
                     1
                   </span>
-                  <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
+                  <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
                     <MapPin className="h-4 w-4 text-indigo-400" />
                     Shipping Address
                   </h2>
@@ -729,7 +729,7 @@ export default function CheckoutPage() {
                             className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
                               selectedAddress === addr
                                 ? "border-indigo-500/50 bg-indigo-500/10"
-                                : "border-white/[0.08] bg-zinc-950/60 hover:border-white/20"
+                                : "border-foreground/[0.08] bg-zinc-950/60 hover:border-foreground/20"
                             }`}
                           >
                             <RadioGroupItem value={addr} className="mt-0.5" />
@@ -745,7 +745,7 @@ export default function CheckoutPage() {
                         ))}
                       </RadioGroup>
 
-                      <div className="grid grid-cols-1 gap-4 rounded-xl border border-white/[0.08] bg-zinc-950/60 p-4 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-4 rounded-xl border border-foreground/[0.08] bg-zinc-950/60 p-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
                           <Label className="font-mono text-[11px] uppercase text-zinc-400">
                             Recipient Name
@@ -784,7 +784,7 @@ export default function CheckoutPage() {
                         type="button"
                         variant="outline"
                         onClick={() => setShowNewAddressForm(true)}
-                        className="w-full border-dashed border-white/15"
+                        className="w-full border-dashed border-foreground/15"
                       >
                         <Plus className="h-4 w-4" /> Add New Address
                       </Button>
@@ -824,7 +824,7 @@ export default function CheckoutPage() {
                   )}
 
                   {(showNewAddressForm || savedAddresses.length === 0) && (
-                    <div className="grid grid-cols-1 gap-4 rounded-xl border border-white/[0.08] bg-zinc-950/60 p-4 sm:p-5 md:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 rounded-xl border border-foreground/[0.08] bg-zinc-950/60 p-4 sm:p-5 md:grid-cols-2">
                       <h3 className="md:col-span-2 font-mono text-xs uppercase tracking-wider text-indigo-300">
                         Add New Delivery Address
                       </h3>
@@ -928,7 +928,7 @@ export default function CheckoutPage() {
               className={`rounded-2xl border p-5 transition-opacity sm:p-6 ${
                 step === 2
                   ? "border-indigo-500/30 bg-zinc-900/75"
-                  : "border-white/[0.08] bg-zinc-900/40 opacity-75"
+                  : "border-foreground/[0.08] bg-zinc-900/40 opacity-75"
               }`}
             >
               <div className="mb-5 flex items-center gap-3">
@@ -941,14 +941,14 @@ export default function CheckoutPage() {
                 >
                   2
                 </span>
-                <h2 className="text-lg font-semibold text-white">
+                <h2 className="text-lg font-semibold text-foreground">
                   Payment Method
                 </h2>
               </div>
 
               {step === 2 && (
                 <div className="space-y-5">
-                  <div className="rounded-xl border border-white/[0.08] bg-zinc-950/60 p-3.5">
+                  <div className="rounded-xl border border-foreground/[0.08] bg-zinc-950/60 p-3.5">
                     <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                       Delivering to
                     </span>
@@ -969,13 +969,13 @@ export default function CheckoutPage() {
                       className={`flex cursor-pointer items-center justify-between rounded-xl border p-4 transition-colors ${
                         paymentMethod === "RAZORPAY"
                           ? "border-indigo-500/60 bg-indigo-500/12"
-                          : "border-white/[0.08] bg-zinc-950/60 hover:border-white/20"
+                          : "border-foreground/[0.08] bg-zinc-950/60 hover:border-foreground/20"
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <RadioGroupItem value="RAZORPAY" id="razorpay" />
                         <div>
-                          <span className="block text-sm font-semibold text-white">
+                          <span className="block text-sm font-semibold text-foreground">
                             Razorpay Online Payment
                           </span>
                           <span className="text-xs font-normal text-zinc-400">
@@ -991,13 +991,13 @@ export default function CheckoutPage() {
                       className={`flex cursor-pointer items-center justify-between rounded-xl border p-4 transition-colors ${
                         paymentMethod === "UPI"
                           ? "border-indigo-500/60 bg-indigo-500/12"
-                          : "border-white/[0.08] bg-zinc-950/60 hover:border-white/20"
+                          : "border-foreground/[0.08] bg-zinc-950/60 hover:border-foreground/20"
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <RadioGroupItem value="UPI" id="upi" />
                         <div>
-                          <span className="block text-sm font-semibold text-white">
+                          <span className="block text-sm font-semibold text-foreground">
                             Dedicated UPI Gateway
                           </span>
                           <span className="text-xs font-normal text-zinc-400">
@@ -1013,13 +1013,13 @@ export default function CheckoutPage() {
                       className={`flex cursor-pointer items-center justify-between rounded-xl border p-4 transition-colors ${
                         paymentMethod === "COD"
                           ? "border-indigo-500/60 bg-indigo-500/12"
-                          : "border-white/[0.08] bg-zinc-950/60 hover:border-white/20"
+                          : "border-foreground/[0.08] bg-zinc-950/60 hover:border-foreground/20"
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         <RadioGroupItem value="COD" id="cod" />
                         <div>
-                          <span className="block text-sm font-semibold text-white">
+                          <span className="block text-sm font-semibold text-foreground">
                             Cash on Delivery
                           </span>
                           <span className="text-xs font-normal text-zinc-400">
@@ -1095,7 +1095,7 @@ export default function CheckoutPage() {
             <div className="mh-surface-elevated relative overflow-hidden rounded-2xl p-5 sm:p-6">
               <div className="mh-accent-line absolute inset-x-0 top-0 h-px" />
 
-              <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-white">
+              <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-foreground">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400" />
                 <span>Order Details</span>
               </h3>
@@ -1152,7 +1152,7 @@ export default function CheckoutPage() {
                       <button
                         type="button"
                         onClick={handleRemoveCoupon}
-                        className="text-zinc-300 underline-offset-2 hover:text-white hover:underline"
+                        className="text-zinc-300 underline-offset-2 hover:text-foreground hover:underline"
                       >
                         Remove
                       </button>
@@ -1188,17 +1188,17 @@ export default function CheckoutPage() {
                   )}
                 </div>
 
-                <Separator className="my-2 bg-white/[0.08]" />
+                <Separator className="my-2 bg-foreground/[0.08]" />
 
                 <div className="flex items-baseline justify-between pt-1">
-                  <span className="text-base font-semibold text-white">Payable</span>
-                  <span className="mh-num font-mono text-2xl font-semibold text-white">
+                  <span className="text-base font-semibold text-foreground">Payable</span>
+                  <span className="mh-num font-mono text-2xl font-semibold text-foreground">
                     ₹{totalPayable.toLocaleString()}
                   </span>
                 </div>
               </div>
 
-              <div className="mt-5 rounded-xl border border-white/[0.06] bg-zinc-950/60 p-3.5">
+              <div className="mt-5 rounded-xl border border-foreground/[0.06] bg-zinc-950/60 p-3.5">
                 <p className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
                   <ShieldCheck className="h-4 w-4 text-indigo-400" />
                   Idempotent Transaction Shield

@@ -110,7 +110,7 @@ function OrderSkeleton() {
       {Array.from({ length: 4 }).map((_, idx) => (
         <div
           key={idx}
-          className="flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-5 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-4 rounded-2xl border border-foreground/[0.08] bg-zinc-900/55 p-5 sm:flex-row sm:items-center sm:justify-between"
         >
           <div className="flex items-center gap-4">
             <Skeleton className="h-16 w-16 shrink-0 rounded-xl" />
@@ -190,7 +190,7 @@ export default function OrdersPage() {
   }, [orders, statusFilter]);
 
   return (
-    <main className="min-h-screen bg-[#09090b] py-6 sm:py-10">
+    <main className="min-h-screen bg-background py-6 sm:py-10">
       <div className="container mx-auto max-w-6xl space-y-6 px-3 sm:px-4">
         {/* Hero Header */}
         <section className="mh-surface-elevated relative overflow-hidden rounded-2xl p-5 sm:p-7">
@@ -201,7 +201,7 @@ export default function OrdersPage() {
                 <Sparkles className="h-3.5 w-3.5" />
                 Collector Ledger
               </div>
-              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-4xl">
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
                 Order History
               </h1>
               <p className="mt-1.5 max-w-xl text-sm text-zinc-400">
@@ -210,15 +210,15 @@ export default function OrdersPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+              <div className="min-w-0 rounded-xl border border-foreground/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
                 <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
                   Orders
                 </p>
-                <p className="mh-num mt-1 font-mono text-base font-semibold text-white sm:text-xl">
+                <p className="mh-num mt-1 font-mono text-base font-semibold text-foreground sm:text-xl">
                   {loading ? "—" : orders.length}
                 </p>
               </div>
-              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+              <div className="min-w-0 rounded-xl border border-foreground/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
                 <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
                   Pieces
                 </p>
@@ -226,7 +226,7 @@ export default function OrdersPage() {
                   {loading ? "—" : summary.totalPieces}
                 </p>
               </div>
-              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+              <div className="min-w-0 rounded-xl border border-foreground/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
                 <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
                   Spent
                 </p>
@@ -242,7 +242,7 @@ export default function OrdersPage() {
         <section className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
           {/* Sidebar */}
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-5">
+            <div className="rounded-2xl border border-foreground/[0.08] bg-zinc-900/60 p-5">
               <div className="mb-4 flex items-center justify-between">
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
                   Overview
@@ -261,18 +261,18 @@ export default function OrdersPage() {
               <div className="space-y-3 text-sm">
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-400">Active / In-Flight</span>
-                  <span className="mh-num font-mono font-semibold text-white">
+                  <span className="mh-num font-mono font-semibold text-foreground">
                     {loading ? "—" : summary.activeOrders}
                   </span>
                 </div>
-                <Separator className="bg-white/[0.06]" />
+                <Separator className="bg-foreground/[0.06]" />
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-400">Delivered</span>
                   <span className="mh-num font-mono font-semibold text-emerald-400">
                     {loading ? "—" : summary.delivered}
                   </span>
                 </div>
-                <Separator className="bg-white/[0.06]" />
+                <Separator className="bg-foreground/[0.06]" />
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-400">Pending Payment</span>
                   <span className="mh-num font-mono font-semibold text-amber-400">
@@ -282,8 +282,8 @@ export default function OrdersPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/50 p-5 space-y-2">
-              <div className="flex items-center gap-2 text-sm font-semibold text-white">
+            <div className="rounded-2xl border border-foreground/[0.08] bg-zinc-900/50 p-5 space-y-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
                 <CreditCard className="h-4 w-4 text-indigo-400" />
                 Invoice &amp; Support
               </div>
@@ -296,7 +296,7 @@ export default function OrdersPage() {
           {/* Orders List */}
           <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <h2 className="text-lg font-semibold text-white">Recent Purchases</h2>
+              <h2 className="text-lg font-semibold text-foreground">Recent Purchases</h2>
 
               <div className="flex flex-wrap gap-1.5">
                 {[
@@ -314,7 +314,7 @@ export default function OrdersPage() {
                     className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       statusFilter === tab.key
                         ? "border-indigo-500/40 bg-indigo-500/15 text-indigo-200"
-                        : "border-white/[0.08] bg-zinc-900/70 text-zinc-400 hover:text-white"
+                        : "border-foreground/[0.08] bg-zinc-900/70 text-zinc-400 hover:text-foreground"
                     }`}
                   >
                     {tab.label}
@@ -326,11 +326,11 @@ export default function OrdersPage() {
             {loading ? (
               <OrderSkeleton />
             ) : filteredOrders.length === 0 ? (
-              <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/12 bg-zinc-900/40 px-6 py-12 text-center">
+              <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-foreground/12 bg-zinc-900/40 px-6 py-12 text-center">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-300">
                   <PackageOpen className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 text-lg font-semibold text-white">
+                <h3 className="mt-4 text-lg font-semibold text-foreground">
                   {orders.length === 0 ? "No orders placed yet" : "No orders match this filter"}
                 </h3>
                 <p className="mt-1.5 max-w-sm text-sm text-zinc-400">
@@ -357,7 +357,7 @@ export default function OrdersPage() {
                       type="button"
                       key={order.orderId}
                       onClick={() => router.push(`/orders/${order.orderId}`)}
-                      className="mh-card-hover group w-full rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-4 text-left backdrop-blur-xl sm:p-5 cursor-pointer"
+                      className="mh-card-hover group w-full rounded-2xl border border-foreground/[0.08] bg-zinc-900/60 p-4 text-left backdrop-blur-xl sm:p-5 cursor-pointer"
                     >
                       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                         <div className="flex min-w-0 items-center gap-4">
@@ -397,7 +397,7 @@ export default function OrdersPage() {
                               </span>
                             </div>
 
-                            <h3 className="truncate text-base font-semibold text-white group-hover:text-indigo-300">
+                            <h3 className="truncate text-base font-semibold text-foreground group-hover:text-indigo-300">
                               {primaryItem?.productName ?? "MaithilHaat Order"}
                               {order.items.length > 1 && ` + ${order.items.length - 1} more`}
                             </h3>
@@ -407,7 +407,7 @@ export default function OrdersPage() {
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between gap-5 border-t border-white/[0.06] pt-3 md:border-t-0 md:pt-0">
+                        <div className="flex items-center justify-between gap-5 border-t border-foreground/[0.06] pt-3 md:border-t-0 md:pt-0">
                           <div className="flex items-center gap-6 text-left md:text-right">
                             <div>
                               <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
@@ -421,7 +421,7 @@ export default function OrdersPage() {
                               <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                                 Total
                               </p>
-                              <p className="mh-num font-mono text-base font-semibold text-white">
+                              <p className="mh-num font-mono text-base font-semibold text-foreground">
                                 ₹{Number(order.toPay ?? 0).toLocaleString()}
                               </p>
                             </div>
@@ -444,10 +444,10 @@ export default function OrdersPage() {
               {orderCareCards.map((card) => (
                 <div
                   key={card.title}
-                  className="rounded-xl border border-white/[0.08] bg-zinc-900/45 p-4"
+                  className="rounded-xl border border-foreground/[0.08] bg-zinc-900/45 p-4"
                 >
                   <card.Icon className="h-4 w-4 text-indigo-400" />
-                  <h3 className="mt-2.5 text-sm font-semibold text-white">{card.title}</h3>
+                  <h3 className="mt-2.5 text-sm font-semibold text-foreground">{card.title}</h3>
                   <p className="mt-1 text-xs leading-5 text-zinc-400">{card.copy}</p>
                 </div>
               ))}

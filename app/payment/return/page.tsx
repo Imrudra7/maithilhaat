@@ -85,11 +85,11 @@ function PaymentReturnContent() {
   }, [searchParams, router]);
 
   return (
-    <main className="flex min-h-[75vh] items-center justify-center bg-[#09090b] px-4 py-12">
+    <main className="flex min-h-[75vh] items-center justify-center bg-background px-4 py-12">
       <div className="mh-surface-elevated relative w-full max-w-md overflow-hidden rounded-2xl p-8 text-center">
         <div className="mh-accent-line absolute inset-x-0 top-0 h-px" />
 
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-zinc-900">
+        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-foreground/10 bg-zinc-900">
           {error ? (
             <AlertCircle className="h-7 w-7 text-red-400" />
           ) : message.includes("successful") ? (
@@ -99,7 +99,7 @@ function PaymentReturnContent() {
           )}
         </div>
 
-        <h1 className="text-xl font-semibold text-white">
+        <h1 className="text-xl font-semibold text-foreground">
           {error ? "Payment Verification Failed" : "Verifying Payment"}
         </h1>
         <p className="mt-2 text-sm text-zinc-400">{message}</p>
@@ -125,7 +125,7 @@ export default function PaymentReturnPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[75vh] items-center justify-center bg-[#09090b]">
+        <div className="flex min-h-[75vh] items-center justify-center bg-background">
           <Loader2 className="h-7 w-7 animate-spin text-indigo-400" />
         </div>
       }

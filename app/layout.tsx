@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Noto_Sans_Tirhuta } from "next/font/google";
+import { Inter, JetBrains_Mono, Noto_Sans_Tirhuta, Fraunces } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/navigation/Navbar";
 import MobileBottomNav from "@/components/navigation/MobileBottomNav";
@@ -10,6 +10,13 @@ import { Toaster } from "@/components/ui/sonner";
 import ScrollProgress from "@/components/motion/ScrollProgress";
 import ScrollToTop from "@/components/navigation/ScrollToTop";
 import Script from "next/script";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+  axes: ["SOFT", "opsz"],
+});
 
 const inter = Inter({
   subsets: ["latin"],
@@ -31,7 +38,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#09090b",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f1e5" },
+    { media: "(prefers-color-scheme: dark)", color: "#120e0b" },
+  ],
 };
 
 export const metadata: Metadata = {
@@ -46,10 +56,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${jetbrainsMono.variable} ${notoSansTirhuta.variable} min-h-screen bg-[#09090b] text-zinc-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200`}
+        className={`${inter.variable} ${jetbrainsMono.variable} ${notoSansTirhuta.variable} ${fraunces.variable} min-h-screen bg-background text-foreground antialiased selection:bg-indigo-500/25 selection:text-foreground`}
       >
+        <ThemeProvider>
         <AuthProvider>
           <WishlistProvider>
             <div className="relative flex min-h-screen flex-col pb-16 lg:pb-0">
@@ -65,6 +76,7 @@ export default function RootLayout({
             </div>
           </WishlistProvider>
         </AuthProvider>
+        </ThemeProvider>
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"
           strategy="afterInteractive"

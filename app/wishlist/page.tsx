@@ -65,7 +65,7 @@ export default function WishlistPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#09090b] py-6 sm:py-10 md:py-12">
+    <main className="min-h-screen bg-background py-6 sm:py-10 md:py-12">
       <div className="container mx-auto max-w-5xl space-y-6 px-3 sm:space-y-8 sm:px-4">
         {/* Header */}
         <section className="mh-surface-elevated mh-fade-up relative overflow-hidden rounded-2xl p-5 sm:p-8">
@@ -76,7 +76,7 @@ export default function WishlistPage() {
                 <Heart className="h-3.5 w-3.5 fill-rose-400" />
                 Collector Shortlist
               </div>
-              <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
                 Saved Wishlist{" "}
                 <span className="mh-num ml-1.5 font-mono text-base font-normal text-zinc-400 sm:text-xl">
                   ({isLoading ? "..." : items.length})
@@ -116,7 +116,7 @@ export default function WishlistPage() {
             {Array.from({ length: 3 }).map((_, idx) => (
               <div
                 key={idx}
-                className="overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900/50"
+                className="overflow-hidden rounded-2xl border border-foreground/[0.08] bg-zinc-900/50"
               >
                 <Skeleton className="aspect-[4/3] w-full rounded-none border-0" />
                 <div className="space-y-3 p-4">
@@ -131,7 +131,7 @@ export default function WishlistPage() {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-rose-500/25 bg-rose-500/10 text-rose-400">
               <Heart className="h-7 w-7" />
             </div>
-            <h2 className="mt-5 text-xl font-semibold text-white sm:text-2xl">
+            <h2 className="mt-5 text-xl font-semibold text-foreground sm:text-2xl">
               Your shortlist is empty
             </h2>
             <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-zinc-400 sm:text-sm sm:leading-6">
@@ -163,9 +163,9 @@ export default function WishlistPage() {
               return (
                 <article
                   key={item.productId}
-                  className="mh-card-hover group flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900/60"
+                  className="mh-card-hover group flex flex-col overflow-hidden rounded-2xl border border-foreground/[0.08] bg-zinc-900/60"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden border-b border-white/[0.06] bg-zinc-900">
+                  <div className="relative aspect-[4/3] overflow-hidden border-b border-foreground/[0.06] bg-zinc-900">
                     <Link href={`/product/${item.productSlug}`} className="block h-full w-full">
                       <img
                         src={item.imageUrl || fallbackImage}
@@ -181,7 +181,7 @@ export default function WishlistPage() {
                       type="button"
                       onClick={() => removeItem(item.productId)}
                       aria-label={`Remove ${item.productName} from wishlist`}
-                      className="mh-press absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-zinc-950/80 text-zinc-300 backdrop-blur-md hover:border-red-500/40 hover:text-red-400"
+                      className="mh-press absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-xl border border-foreground/15 bg-zinc-950/80 text-zinc-300 backdrop-blur-md hover:border-red-500/40 hover:text-red-400"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -189,7 +189,7 @@ export default function WishlistPage() {
                     {item.categoryName && (
                       <Badge
                         variant="secondary"
-                        className="absolute left-2.5 top-2.5 border-white/15 bg-zinc-950/80 text-[10px] backdrop-blur-md"
+                        className="absolute left-2.5 top-2.5 border-foreground/15 bg-zinc-950/80 text-[10px] backdrop-blur-md"
                       >
                         {item.categoryName}
                       </Badge>
@@ -198,14 +198,14 @@ export default function WishlistPage() {
 
                   <div className="flex flex-1 flex-col gap-3 p-3.5 sm:p-4">
                     <Link href={`/product/${item.productSlug}`}>
-                      <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-white transition-colors group-hover:text-indigo-300">
+                      <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold text-foreground transition-colors group-hover:text-indigo-300">
                         {item.productName}
                       </h3>
                     </Link>
 
                     {salePrice > 0 && (
                       <div className="flex items-baseline gap-2">
-                        <span className="mh-num font-mono text-base font-semibold text-white">
+                        <span className="mh-num font-mono text-base font-semibold text-foreground">
                           ₹{salePrice.toLocaleString()}
                         </span>
                         {hasDiscount && (
@@ -242,13 +242,13 @@ export default function WishlistPage() {
         )}
 
         {/* Mood Shortcuts */}
-        <section className="rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-5 sm:p-6">
+        <section className="rounded-2xl border border-foreground/[0.08] bg-zinc-900/55 p-5 sm:p-6">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-indigo-400">
                 <Sparkles className="h-3 w-3" /> Discover Moods
               </p>
-              <h2 className="mt-1 text-lg font-semibold text-white">
+              <h2 className="mt-1 text-lg font-semibold text-foreground">
                 Explore curated craft themes
               </h2>
             </div>
@@ -257,7 +257,7 @@ export default function WishlistPage() {
                 <Link
                   key={mood}
                   href={`/shop?q=${encodeURIComponent(mood)}`}
-                  className="mh-press rounded-lg border border-white/10 bg-zinc-950/70 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-indigo-500/35 hover:text-indigo-200"
+                  className="mh-press rounded-lg border border-foreground/10 bg-zinc-950/70 px-3 py-1.5 text-xs font-medium text-zinc-300 transition-colors hover:border-indigo-500/35 hover:text-indigo-200"
                 >
                   {mood}
                 </Link>

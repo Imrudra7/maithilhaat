@@ -43,7 +43,7 @@ export default function FeaturedProducts() {
         {Array.from({ length: 8 }).map((_, index) => (
           <div
             key={index}
-            className="flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900/50"
+            className="flex flex-col overflow-hidden rounded-2xl border border-foreground/[0.08] bg-zinc-900/50"
           >
             <Skeleton className="aspect-[4/3] w-full rounded-none border-0" />
             <div className="space-y-2.5 p-3 sm:space-y-3 sm:p-4">
@@ -62,12 +62,12 @@ export default function FeaturedProducts() {
 
   if (featuredProducts.length === 0) {
     return (
-      <div className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-white/10 bg-zinc-900/40 px-6 text-center">
+      <div className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-foreground/10 bg-zinc-900/40 px-6 text-center">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-300">
           <PackageOpen className="h-6 w-6" />
         </div>
         <div>
-          <h3 className="text-lg font-semibold text-white">
+          <h3 className="text-lg font-semibold text-foreground">
             Fresh collection is being curated
           </h3>
           <p className="mt-1 text-sm text-zinc-400">

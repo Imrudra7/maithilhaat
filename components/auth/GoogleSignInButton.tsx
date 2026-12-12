@@ -169,7 +169,7 @@ export function GoogleSignInButton({
 
   if (!clientId) {
     return (
-      <div className="rounded-xl border border-dashed border-white/[0.12] bg-zinc-950/50 px-3 py-2.5 text-center text-xs text-zinc-500">
+      <div className="rounded-xl border border-dashed border-foreground/[0.12] bg-zinc-950/50 px-3 py-2.5 text-center text-xs text-zinc-500">
         Google Sign-In ready — set <code className="text-zinc-300">NEXT_PUBLIC_GOOGLE_CLIENT_ID</code> in <code className="text-zinc-300">.env.local</code>
       </div>
     );
@@ -183,7 +183,7 @@ export function GoogleSignInButton({
       {/* Sleek dark-mode native visual button */}
       <div
         aria-hidden="true"
-        className="flex h-full w-full items-center justify-center gap-2.5 rounded-xl border border-white/[0.12] bg-zinc-950/80 px-4 text-sm font-medium text-zinc-100 shadow-sm transition-all duration-200 group-hover:border-indigo-400/50 group-hover:bg-zinc-900 group-hover:text-white group-active:scale-[0.99]"
+        className="flex h-full w-full items-center justify-center gap-2.5 rounded-xl border border-foreground/[0.12] bg-zinc-950/80 px-4 text-sm font-medium text-zinc-100 shadow-sm transition-all duration-200 group-hover:border-indigo-400/50 group-hover:bg-zinc-900 group-hover:text-foreground group-active:scale-[0.99]"
       >
         {busy ? (
           <>

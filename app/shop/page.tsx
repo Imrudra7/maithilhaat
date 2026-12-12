@@ -172,7 +172,7 @@ function QuickCommerceProductCard({ product }: { product: ProductResponse }) {
   };
 
   return (
-    <article className="mh-card-hover group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900/60 backdrop-blur-xl">
+    <article className="mh-card-hover group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-foreground/[0.08] bg-zinc-900/60 backdrop-blur-xl">
       <div className="pointer-events-none absolute inset-x-2 top-2 z-10 flex items-start justify-between gap-1.5 sm:inset-x-2.5 sm:top-2.5">
         {discount > 0 ? (
           <Badge className="border-emerald-500/30 bg-emerald-500/90 px-2 py-0.5 text-[10px] font-semibold text-zinc-950">
@@ -189,7 +189,7 @@ function QuickCommerceProductCard({ product }: { product: ProductResponse }) {
           className={`pointer-events-auto mh-press flex h-9 w-9 items-center justify-center rounded-xl border backdrop-blur-md transition-colors ${
             wishlisted
               ? "border-rose-500/45 bg-rose-500/20 text-rose-400"
-              : "border-white/15 bg-zinc-950/75 text-zinc-300 hover:text-white"
+              : "border-foreground/15 bg-zinc-950/75 text-zinc-300 hover:text-foreground"
           } ${popping ? "mh-heart-pop" : ""}`}
         >
           <Heart className={`h-4 w-4 ${wishlisted ? "fill-rose-400" : ""}`} />
@@ -197,7 +197,7 @@ function QuickCommerceProductCard({ product }: { product: ProductResponse }) {
       </div>
 
       <Link href={`/product/${product.slug}`} className="block">
-        <div className="relative aspect-[4/3] overflow-hidden border-b border-white/[0.06] bg-zinc-900">
+        <div className="relative aspect-[4/3] overflow-hidden border-b border-foreground/[0.06] bg-zinc-900">
           {!imgLoaded && <div className="mh-skeleton absolute inset-0" />}
           <img
             src={imageSrc}
@@ -229,7 +229,7 @@ function QuickCommerceProductCard({ product }: { product: ProductResponse }) {
 
         <div className="mt-auto flex items-end justify-between gap-1.5 pt-1">
           <div className="min-w-0">
-            <p className="mh-num truncate font-mono text-sm font-semibold text-white sm:text-base">
+            <p className="mh-num truncate font-mono text-sm font-semibold text-foreground sm:text-base">
               ₹{lowestSalePrice.toLocaleString()}
             </p>
             {discount > 0 && (
@@ -268,7 +268,7 @@ function ShopGridSkeleton() {
       {Array.from({ length: 6 }).map((_, index) => (
         <div
           key={index}
-          className="overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900/50"
+          className="overflow-hidden rounded-2xl border border-foreground/[0.08] bg-zinc-900/50"
         >
           <Skeleton className="aspect-[4/3] w-full rounded-none border-0" />
           <div className="space-y-2.5 p-3">
@@ -395,7 +395,7 @@ function ShopContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#09090b] pb-16">
+    <div className="min-h-screen bg-background pb-16">
       <div className="container mx-auto px-3 py-5 sm:px-4 md:py-8">
         {/* Breadcrumb */}
         <nav className="mb-4 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-500 sm:mb-5 sm:text-[11px]">
@@ -421,7 +421,7 @@ function ShopContent() {
                 <Sparkles className="h-3.5 w-3.5" />
                 Mithila Atelier Catalog
               </div>
-              <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
                 Handcrafted paintings, textiles &amp; decor.
               </h1>
               <p className="max-w-xl text-xs leading-5 text-zinc-400 sm:text-sm sm:leading-6">
@@ -435,14 +435,14 @@ function ShopContent() {
                   value={localSearch}
                   onChange={(e) => setLocalSearch(e.target.value)}
                   placeholder="Search by artwork name, material..."
-                  className="rounded-xl border-white/10 bg-zinc-950/80 pl-10 pr-10"
+                  className="rounded-xl border-foreground/10 bg-zinc-950/80 pl-10 pr-10"
                 />
                 {localSearch && (
                   <button
                     type="button"
                     onClick={() => setLocalSearch("")}
                     aria-label="Clear filter"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-foreground"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -452,15 +452,15 @@ function ShopContent() {
 
             {/* KPI Telemetry Box — compact on 320px smartphones */}
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 text-center sm:p-4">
-                <p className="mh-num font-mono text-lg font-semibold text-white sm:text-2xl">
+              <div className="min-w-0 rounded-xl border border-foreground/[0.08] bg-zinc-900/75 p-2.5 text-center sm:p-4">
+                <p className="mh-num font-mono text-lg font-semibold text-foreground sm:text-2xl">
                   {isLoading ? "—" : products.length}
                 </p>
                 <p className="mt-0.5 truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
                   Catalog
                 </p>
               </div>
-              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 text-center sm:p-4">
+              <div className="min-w-0 rounded-xl border border-foreground/[0.08] bg-zinc-900/75 p-2.5 text-center sm:p-4">
                 <p className="mh-num font-mono text-lg font-semibold text-indigo-300 sm:text-2xl">
                   {isLoading ? "—" : visibleProducts.length}
                 </p>
@@ -468,7 +468,7 @@ function ShopContent() {
                   Matching
                 </p>
               </div>
-              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 text-center sm:p-4">
+              <div className="min-w-0 rounded-xl border border-foreground/[0.08] bg-zinc-900/75 p-2.5 text-center sm:p-4">
                 <MapPin className="mx-auto h-5 w-5 text-amber-300 sm:h-6 sm:w-6" />
                 <p className="mt-1 truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
                   Bihar Origin
@@ -479,7 +479,7 @@ function ShopContent() {
         </section>
 
         {/* Mobile Category Pill Strip */}
-        <div className="sticky top-[88px] z-20 -mx-3 mb-4 flex gap-2 overflow-x-auto border-y border-white/[0.06] bg-[#09090b]/92 px-3 py-2.5 backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden">
+        <div className="sticky top-[88px] z-20 -mx-3 mb-4 flex gap-2 overflow-x-auto border-y border-foreground/[0.06] bg-background/92 px-3 py-2.5 backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:hidden">
           {categoryItems.map((category, index) => {
             const look = categoryLooks[index % categoryLooks.length];
             const isActive = category.id === (categoryId ?? "");
@@ -490,7 +490,7 @@ function ShopContent() {
                 className={`mh-press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition-colors ${
                   isActive
                     ? "border-indigo-500/45 bg-indigo-500/15 text-indigo-200"
-                    : "border-white/[0.08] bg-zinc-900/70 text-zinc-300"
+                    : "border-foreground/[0.08] bg-zinc-900/70 text-zinc-300"
                 }`}
               >
                 <look.Icon className="h-3.5 w-3.5 opacity-80" />
@@ -508,7 +508,7 @@ function ShopContent() {
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block">
             <div className="sticky top-28 space-y-4">
-              <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-4 backdrop-blur-xl">
+              <div className="rounded-2xl border border-foreground/[0.08] bg-zinc-900/60 p-4 backdrop-blur-xl">
                 <p className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
                   Departments
                 </p>
@@ -530,7 +530,7 @@ function ShopContent() {
                           className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                             isActive
                               ? "border-indigo-500/35 bg-indigo-500/15 text-indigo-200"
-                              : "border-transparent text-zinc-400 hover:border-white/[0.08] hover:bg-zinc-900 hover:text-zinc-100"
+                              : "border-transparent text-zinc-400 hover:border-foreground/[0.08] hover:bg-zinc-900 hover:text-zinc-100"
                           }`}
                         >
                           <span className="flex min-w-0 items-center gap-2.5">
@@ -551,14 +551,14 @@ function ShopContent() {
                 )}
               </div>
 
-              <div className="space-y-3 rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-4">
+              <div className="space-y-3 rounded-2xl border border-foreground/[0.08] bg-zinc-900/60 p-4">
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
                   Collector Notes
                 </p>
                 {buyingGuides.map((guide) => (
                   <div
                     key={guide.title}
-                    className="rounded-xl border border-white/[0.06] bg-zinc-950/60 p-3"
+                    className="rounded-xl border border-foreground/[0.06] bg-zinc-950/60 p-3"
                   >
                     <div className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
                       <guide.icon className="h-3.5 w-3.5 text-indigo-400" />
@@ -572,11 +572,11 @@ function ShopContent() {
           </aside>
 
           {/* Product Grid Area */}
-          <div className="min-w-0 rounded-2xl border border-white/[0.08] bg-zinc-900/40 p-3 sm:p-5">
+          <div className="min-w-0 rounded-2xl border border-foreground/[0.08] bg-zinc-900/40 p-3 sm:p-5">
             {/* Toolbar */}
-            <div className="mb-4 flex flex-col gap-3 border-b border-white/[0.08] pb-4 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mb-4 flex flex-col gap-3 border-b border-foreground/[0.08] pb-4 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-base font-semibold text-white sm:text-xl">
+                <h2 className="text-base font-semibold text-foreground sm:text-xl">
                   {selectedCategory?.name ?? "All Artworks"}{" "}
                   <span className="mh-num ml-1.5 font-mono text-xs font-normal text-zinc-500 sm:text-sm">
                     ({isLoading ? "..." : visibleProducts.length})
@@ -590,7 +590,7 @@ function ShopContent() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900 px-2.5 text-xs text-zinc-300">
+                <div className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-foreground/10 bg-zinc-900 px-2.5 text-xs text-zinc-300">
                   <ArrowUpDown className="h-3.5 w-3.5 text-zinc-500" />
                   <select
                     aria-label="Sort products"
@@ -628,10 +628,10 @@ function ShopContent() {
                   </SheetTrigger>
                   <SheetContent
                     side="left"
-                    className="w-[86vw] max-w-xs border-r border-white/10 bg-[#09090b] p-5 text-zinc-100"
+                    className="w-[86vw] max-w-xs border-r border-foreground/10 bg-background p-5 text-zinc-100"
                   >
                     <SheetHeader className="mb-4 text-left">
-                      <SheetTitle className="text-white">Shop Filters</SheetTitle>
+                      <SheetTitle className="text-foreground">Shop Filters</SheetTitle>
                     </SheetHeader>
                     <SidebarFilter />
                   </SheetContent>
@@ -642,12 +642,12 @@ function ShopContent() {
             {isLoading ? (
               <ShopGridSkeleton />
             ) : visibleProducts.length === 0 ? (
-              <div className="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-white/10 bg-zinc-950/60 px-6 text-center">
+              <div className="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-foreground/10 bg-zinc-950/60 px-6 text-center">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-300">
                   <PackageOpen className="h-6 w-6" />
                 </div>
                 <div>
-                  <p className="text-base font-semibold text-white">
+                  <p className="text-base font-semibold text-foreground">
                     No matching artworks found
                   </p>
                   <p className="mt-1 text-sm text-zinc-400">

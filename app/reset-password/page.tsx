@@ -101,11 +101,11 @@ function ResetPasswordContent() {
   }
 
   return (
-    <main className="flex min-h-[82vh] items-center justify-center bg-[#09090b] px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-zinc-900/65 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
+    <main className="flex min-h-[82vh] items-center justify-center bg-background px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-foreground/[0.08] bg-zinc-900/65 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
         <Link
           href="/login"
-          className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white"
+          className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Sign In
@@ -123,7 +123,7 @@ function ResetPasswordContent() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/15 text-amber-400">
               <AlertTriangle className="h-6 w-6" />
             </div>
-            <h1 className="text-xl font-semibold text-white">Link expired or invalid</h1>
+            <h1 className="text-xl font-semibold text-foreground">Link expired or invalid</h1>
             <p className="text-sm text-zinc-400">
               This password reset link is no longer valid. Please request a fresh reset
               link to continue.
@@ -139,7 +139,7 @@ function ResetPasswordContent() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h1 className="text-xl font-semibold text-white">Password Reset Complete</h1>
+            <h1 className="text-xl font-semibold text-foreground">Password Reset Complete</h1>
             <p className="text-sm text-zinc-400">
               Your password has been updated. Redirecting you to Sign In...
             </p>
@@ -152,7 +152,7 @@ function ResetPasswordContent() {
         {tokenState === "valid" && !completed && (
           <>
             <div className="mb-6 space-y-1.5">
-              <h1 className="text-2xl font-semibold tracking-tight text-white">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                 Set New Password
               </h1>
               <p className="text-sm text-zinc-400">
@@ -183,7 +183,7 @@ function ResetPasswordContent() {
                           <button
                             type="button"
                             onClick={() => setShowPassword((v) => !v)}
-                            className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-white/5 hover:text-white"
+                            className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-foreground/5 hover:text-foreground"
                             aria-label={showPassword ? "Hide password" : "Show password"}
                           >
                             {showPassword ? (
@@ -224,7 +224,7 @@ function ResetPasswordContent() {
                   )}
                 />
 
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/[0.08] bg-zinc-950/50 p-3 text-xs text-zinc-300 hover:border-white/[0.14]">
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-foreground/[0.08] bg-zinc-950/50 p-3 text-xs text-zinc-300 hover:border-foreground/[0.14]">
                   <input
                     type="checkbox"
                     checked={logoutAllDevices}
@@ -272,7 +272,7 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[80vh] items-center justify-center bg-[#09090b]">
+        <div className="flex min-h-[80vh] items-center justify-center bg-background">
           <Loader2 className="h-7 w-7 animate-spin text-indigo-400" />
         </div>
       }

@@ -72,7 +72,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-[#09090b]/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-foreground/[0.08] bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl lg:hidden"
     >
       <div className="grid h-[58px] grid-cols-5 items-stretch">
         {tabs.map((tab) => (
@@ -80,7 +80,7 @@ export default function MobileBottomNav() {
             key={tab.href}
             href={tab.href}
             className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-              tab.active ? "text-white" : "text-zinc-500 active:text-zinc-200"
+              tab.active ? "text-foreground" : "text-zinc-500 active:text-zinc-200"
             }`}
           >
             {tab.active && (

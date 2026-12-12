@@ -145,7 +145,7 @@ function getOrderStatusInfo(status: string) {
 
 function OrderDetailSkeleton() {
   return (
-    <main className="min-h-screen bg-[#09090b] py-6 sm:py-8">
+    <main className="min-h-screen bg-background py-6 sm:py-8">
       <div className="container mx-auto max-w-6xl space-y-6 px-3 sm:px-4">
         <Skeleton className="h-52 w-full rounded-2xl" />
         <Skeleton className="h-36 w-full rounded-2xl" />
@@ -352,8 +352,8 @@ export default function OrderDetailsPage() {
 
   if (!order || !summary) {
     return (
-      <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 bg-[#09090b] px-4 text-center">
-        <h2 className="text-2xl font-semibold text-white">Order not found</h2>
+      <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 bg-background px-4 text-center">
+        <h2 className="text-2xl font-semibold text-foreground">Order not found</h2>
         <p className="text-sm text-zinc-400">
           We could not locate this order under your account.
         </p>
@@ -368,7 +368,7 @@ export default function OrderDetailsPage() {
   const activeJourneyIndex = summary.statusMeta.journeyIndex;
 
   return (
-    <main className="min-h-screen bg-[#09090b] py-5 sm:py-10">
+    <main className="min-h-screen bg-background py-5 sm:py-10">
       <div className="container mx-auto max-w-6xl space-y-5 px-3 sm:space-y-6 sm:px-4">
         {/* Hero Status Card */}
         <section className="mh-surface-elevated mh-fade-up relative overflow-hidden rounded-2xl p-4 sm:p-8">
@@ -392,7 +392,7 @@ export default function OrderDetailsPage() {
               </div>
 
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-4xl">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
                   {summary.statusMeta.headline}
                 </h1>
                 <p className="mt-2 max-w-2xl text-xs leading-5 text-zinc-400 sm:text-sm sm:leading-6">
@@ -401,7 +401,7 @@ export default function OrderDetailsPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-white/[0.08] bg-zinc-950/70 px-3 py-2 text-xs">
+                <div className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-foreground/[0.08] bg-zinc-950/70 px-3 py-2 text-xs">
                   <span className="font-mono uppercase tracking-wider text-zinc-500">
                     Order ID
                   </span>
@@ -498,25 +498,25 @@ export default function OrderDetailsPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
-              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+              <div className="min-w-0 rounded-xl border border-foreground/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
                 <ShoppingBag className="mb-1.5 h-4 w-4 text-indigo-400 sm:mb-2" />
-                <p className="mh-num font-mono text-base font-semibold text-white sm:text-xl">
+                <p className="mh-num font-mono text-base font-semibold text-foreground sm:text-xl">
                   {order.items.length}
                 </p>
                 <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
                   SKUs
                 </p>
               </div>
-              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+              <div className="min-w-0 rounded-xl border border-foreground/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
                 <Palette className="mb-1.5 h-4 w-4 text-violet-400 sm:mb-2" />
-                <p className="mh-num font-mono text-base font-semibold text-white sm:text-xl">
+                <p className="mh-num font-mono text-base font-semibold text-foreground sm:text-xl">
                   {summary.totalPieces}
                 </p>
                 <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
                   Pieces
                 </p>
               </div>
-              <div className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
+              <div className="min-w-0 rounded-xl border border-foreground/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5">
                 <CreditCard className="mb-1.5 h-4 w-4 text-emerald-400 sm:mb-2" />
                 <p className="mh-num truncate font-mono text-sm font-semibold text-emerald-400 sm:text-lg">
                   {formatAmount(order.toPay)}
@@ -530,13 +530,13 @@ export default function OrderDetailsPage() {
         </section>
 
         {/* Journey Stepper */}
-        <section className="rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-4 sm:p-6">
+        <section className="rounded-2xl border border-foreground/[0.08] bg-zinc-900/55 p-4 sm:p-6">
           <div className="mb-4 flex flex-col gap-1.5 sm:mb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-widest text-indigo-400">
                 Fulfillment Pipeline
               </p>
-              <h2 className="mt-1 text-lg font-semibold text-white">Order Journey</h2>
+              <h2 className="mt-1 text-lg font-semibold text-foreground">Order Journey</h2>
             </div>
             <p className="font-mono text-xs text-zinc-500">
               Updated {summary.updatedDate}
@@ -558,7 +558,7 @@ export default function OrderDetailsPage() {
                       ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-200"
                       : isDone && !isBlocked
                       ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-200"
-                      : "border-white/[0.06] bg-zinc-950/60 text-zinc-500"
+                      : "border-foreground/[0.06] bg-zinc-950/60 text-zinc-500"
                   }`}
                 >
                   <div className="flex items-center gap-3 md:block">
@@ -568,7 +568,7 @@ export default function OrderDetailsPage() {
                           ? "border-emerald-500/30 bg-emerald-500/20 text-emerald-300"
                           : isDone && !isBlocked
                           ? "border-indigo-500/30 bg-indigo-500/20 text-indigo-300"
-                          : "border-white/[0.06] bg-zinc-900 text-zinc-500"
+                          : "border-foreground/[0.06] bg-zinc-900 text-zinc-500"
                       }`}
                     >
                       <StepIcon className="h-4 w-4" />
@@ -589,13 +589,13 @@ export default function OrderDetailsPage() {
         {/* Items + Shipping & Total */}
         <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div className="space-y-5 sm:space-y-6">
-            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-4 sm:p-6">
+            <div className="rounded-2xl border border-foreground/[0.08] bg-zinc-900/55 p-4 sm:p-6">
               <div className="mb-4 flex flex-col gap-3 sm:mb-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="font-mono text-[10px] uppercase tracking-widest text-indigo-400">
                     Line Items
                   </p>
-                  <h2 className="mt-1 text-lg font-semibold text-white">
+                  <h2 className="mt-1 text-lg font-semibold text-foreground">
                     Pieces in this order
                   </h2>
                 </div>
@@ -617,9 +617,9 @@ export default function OrderDetailsPage() {
                   return (
                     <article
                       key={item.orderItemId}
-                      className="flex flex-col gap-3 rounded-xl border border-white/[0.08] bg-zinc-950/60 p-3.5 sm:flex-row sm:items-center sm:gap-4"
+                      className="flex flex-col gap-3 rounded-xl border border-foreground/[0.08] bg-zinc-950/60 p-3.5 sm:flex-row sm:items-center sm:gap-4"
                     >
-                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-white/10 bg-zinc-900">
+                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-foreground/10 bg-zinc-900">
                         <img
                           src={item.imageUrl || fallbackImage}
                           alt={item.productName}
@@ -635,7 +635,7 @@ export default function OrderDetailsPage() {
                           <p className="font-mono text-[10px] uppercase tracking-wider text-indigo-300">
                             {item.variantLabel || "Handmade Piece"}
                           </p>
-                          <h3 className="mt-0.5 truncate text-base font-semibold text-white">
+                          <h3 className="mt-0.5 truncate text-base font-semibold text-foreground">
                             {item.productName}
                           </h3>
                           <p className="mt-1 font-mono text-xs text-zinc-400">
@@ -650,7 +650,7 @@ export default function OrderDetailsPage() {
                               Saved {formatAmount(saved)}
                             </p>
                           )}
-                          <p className="mh-num font-mono text-base font-semibold text-white">
+                          <p className="mh-num font-mono text-base font-semibold text-foreground">
                             {formatAmount(item.totalAmount)}
                           </p>
                           {item.discountedPrice < item.unitPrice && (
@@ -670,10 +670,10 @@ export default function OrderDetailsPage() {
               {supportCards.map((card) => (
                 <div
                   key={card.title}
-                  className="rounded-xl border border-white/[0.08] bg-zinc-900/45 p-4"
+                  className="rounded-xl border border-foreground/[0.08] bg-zinc-900/45 p-4"
                 >
                   <card.Icon className="h-4 w-4 text-indigo-400" />
-                  <h3 className="mt-2.5 text-sm font-semibold text-white">
+                  <h3 className="mt-2.5 text-sm font-semibold text-foreground">
                     {card.title}
                   </h3>
                   <p className="mt-1 text-xs leading-5 text-zinc-400">{card.copy}</p>
@@ -683,7 +683,7 @@ export default function OrderDetailsPage() {
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-5">
+            <div className="rounded-2xl border border-foreground/[0.08] bg-zinc-900/60 p-5">
               <div className="mb-4 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-3">
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-indigo-500/25 bg-indigo-500/15 text-indigo-300">
@@ -693,7 +693,7 @@ export default function OrderDetailsPage() {
                     <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                       Destination
                     </p>
-                    <h2 className="text-base font-semibold text-white">
+                    <h2 className="text-base font-semibold text-foreground">
                       Shipping Address
                     </h2>
                   </div>
@@ -763,11 +763,11 @@ export default function OrderDetailsPage() {
                 </form>
               ) : (
                 <div className="space-y-1.5 text-sm text-zinc-300">
-                  <p className="font-semibold text-white">{order.address.fullName}</p>
+                  <p className="font-semibold text-foreground">{order.address.fullName}</p>
                   <p className="font-mono text-xs text-indigo-300">
                     {order.address.phoneNumber}
                   </p>
-                  <Separator className="my-2.5 bg-white/[0.06]" />
+                  <Separator className="my-2.5 bg-foreground/[0.06]" />
                   <p className="text-xs leading-5 text-zinc-400">
                     {order.address.addressLine1}
                   </p>
@@ -795,7 +795,7 @@ export default function OrderDetailsPage() {
                   <p className="font-mono text-[10px] uppercase tracking-widest text-indigo-400">
                     Receipt
                   </p>
-                  <h2 className="mt-0.5 text-lg font-semibold text-white">
+                  <h2 className="mt-0.5 text-lg font-semibold text-foreground">
                     Payment Summary
                   </h2>
                 </div>
@@ -836,11 +836,11 @@ export default function OrderDetailsPage() {
                   </span>
                 </div>
 
-                <Separator className="my-2 bg-white/[0.08]" />
+                <Separator className="my-2 bg-foreground/[0.08]" />
 
                 <div className="flex items-baseline justify-between pt-1">
-                  <span className="font-semibold text-white">Total Paid</span>
-                  <span className="mh-num font-mono text-2xl font-semibold text-white">
+                  <span className="font-semibold text-foreground">Total Paid</span>
+                  <span className="mh-num font-mono text-2xl font-semibold text-foreground">
                     {formatAmount(order.toPay)}
                   </span>
                 </div>

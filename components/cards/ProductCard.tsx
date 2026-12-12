@@ -56,7 +56,7 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <article className="mh-card-hover group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900/55 backdrop-blur-xl">
+    <article className="mh-card-hover group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-foreground/[0.08] bg-zinc-900/55 backdrop-blur-xl">
       {/* Top badges & wishlist */}
       <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-10 flex items-start justify-between gap-1.5 sm:inset-x-3 sm:top-3">
         <div className="flex flex-wrap gap-1">
@@ -67,7 +67,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           )}
           <Badge
             variant="secondary"
-            className="hidden border-white/15 bg-zinc-950/75 text-[10px] text-zinc-200 backdrop-blur-md sm:inline-flex"
+            className="hidden border-foreground/15 bg-zinc-950/75 text-[10px] text-zinc-200 backdrop-blur-md sm:inline-flex"
           >
             {isOutOfStock ? "Restocking" : "Handmade"}
           </Badge>
@@ -80,7 +80,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           className={`pointer-events-auto mh-press flex h-9 w-9 items-center justify-center rounded-xl border backdrop-blur-md transition-colors ${
             wishlisted
               ? "border-rose-500/45 bg-rose-500/20 text-rose-400"
-              : "border-white/15 bg-zinc-950/75 text-zinc-300 hover:border-white/30 hover:text-white"
+              : "border-foreground/15 bg-zinc-950/75 text-zinc-300 hover:border-foreground/30 hover:text-foreground"
           } ${popping ? "mh-heart-pop" : ""}`}
         >
           <Heart className={`h-4 w-4 ${wishlisted ? "fill-rose-400" : ""}`} />
@@ -89,7 +89,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       {/* Fixed Aspect Image Frame — Zero Layout Shift */}
       <Link href={`/product/${product.slug}`} className="block">
-        <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-white/[0.06] bg-zinc-900">
+        <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-foreground/[0.06] bg-zinc-900">
           {!imageLoaded && <div className="mh-skeleton absolute inset-0" />}
           <img
             src={imageSrc}
@@ -104,7 +104,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             }`}
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
-          <span className="pointer-events-none absolute bottom-3 right-3 hidden items-center gap-1 rounded-lg border border-white/15 bg-zinc-950/85 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100 sm:inline-flex">
+          <span className="pointer-events-none absolute bottom-3 right-3 hidden items-center gap-1 rounded-lg border border-foreground/15 bg-zinc-950/85 px-2.5 py-1 text-[11px] font-medium text-foreground opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100 sm:inline-flex">
             Inspect <ArrowUpRight className="h-3 w-3" />
           </span>
         </div>
@@ -130,7 +130,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         <div className="mt-auto space-y-2.5 pt-1">
           <div className="flex flex-wrap items-baseline justify-between gap-1">
             <div className="flex items-baseline gap-1.5">
-              <span className="mh-num font-mono text-sm font-semibold text-white sm:text-base">
+              <span className="mh-num font-mono text-sm font-semibold text-foreground sm:text-base">
                 ₹{lowestSalePrice.toLocaleString()}
               </span>
               {discount > 0 && (
@@ -148,7 +148,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             asChild
             variant="secondary"
             size="sm"
-            className="h-9 w-full justify-between rounded-lg border-white/[0.08] bg-zinc-800/85 px-2.5 text-xs font-medium text-zinc-200 hover:bg-indigo-500 hover:text-white sm:px-3"
+            className="h-9 w-full justify-between rounded-lg border-foreground/[0.08] bg-zinc-800/85 px-2.5 text-xs font-medium text-zinc-200 hover:bg-indigo-500 hover:text-white sm:px-3"
           >
             <Link href={`/product/${product.slug}`}>
               <span className="inline-flex items-center gap-1.5 truncate">

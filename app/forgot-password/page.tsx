@@ -51,11 +51,11 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <main className="flex min-h-[82vh] items-center justify-center bg-[#09090b] px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-zinc-900/65 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
+    <main className="flex min-h-[82vh] items-center justify-center bg-background px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-foreground/[0.08] bg-zinc-900/65 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
         <Link
           href="/login"
-          className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-white"
+          className="mb-6 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 hover:text-foreground"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to Sign In
@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-400">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h1 className="text-xl font-semibold text-white">Check your email</h1>
+            <h1 className="text-xl font-semibold text-foreground">Check your email</h1>
             <p className="text-sm leading-relaxed text-zinc-400">
               If an account exists for{" "}
               <span className="font-medium text-zinc-200">{submittedEmail}</span>, we
@@ -80,7 +80,7 @@ export default function ForgotPasswordPage() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="text-xs text-zinc-400 hover:text-white"
+                className="text-xs text-zinc-400 hover:text-foreground"
                 onClick={() => setSubmittedEmail(null)}
               >
                 Use a different email
@@ -90,7 +90,7 @@ export default function ForgotPasswordPage() {
         ) : (
           <>
             <div className="mb-6 space-y-1.5">
-              <h1 className="text-2xl font-semibold tracking-tight text-white">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">
                 Forgot Password
               </h1>
               <p className="text-sm text-zinc-400">

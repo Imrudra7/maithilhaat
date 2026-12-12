@@ -26,7 +26,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function ProfileSkeleton() {
   return (
-    <main className="min-h-screen bg-[#09090b] py-8">
+    <main className="min-h-screen bg-background py-8">
       <div className="mx-auto max-w-5xl space-y-6 px-4">
         <Skeleton className="h-44 w-full rounded-2xl" />
         <Skeleton className="h-52 w-full rounded-2xl" />
@@ -118,9 +118,9 @@ export default function ProfilePage() {
 
   if (!userProfile) {
     return (
-      <main className="flex min-h-[70vh] items-center justify-center bg-[#09090b] px-4">
-        <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-8 text-center">
-          <h2 className="text-lg font-semibold text-white">Profile unavailable</h2>
+      <main className="flex min-h-[70vh] items-center justify-center bg-background px-4">
+        <div className="rounded-2xl border border-foreground/10 bg-zinc-900/60 p-8 text-center">
+          <h2 className="text-lg font-semibold text-foreground">Profile unavailable</h2>
           <p className="mt-1 text-sm text-zinc-400">
             Please sign in again to inspect your collector profile.
           </p>
@@ -158,7 +158,7 @@ export default function ProfilePage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#09090b] py-8 md:py-10">
+    <main className="min-h-screen bg-background py-8 md:py-10">
       <div className="mx-auto max-w-5xl space-y-6 px-4">
         {/* Hero Account Overview */}
         <section className="mh-surface-elevated relative overflow-hidden rounded-2xl p-6 sm:p-8">
@@ -169,7 +169,7 @@ export default function ProfilePage() {
                 <Sparkles className="h-3.5 w-3.5" />
                 Collector Identity
               </div>
-              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-4xl">
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
                 Account &amp; Addresses
               </h1>
               <p className="mt-1.5 max-w-xl text-sm text-zinc-400">
@@ -181,10 +181,10 @@ export default function ProfilePage() {
               {profileHighlights.map((item) => (
                 <div
                   key={item.label}
-                  className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5"
+                  className="min-w-0 rounded-xl border border-foreground/[0.08] bg-zinc-900/75 p-2.5 sm:p-3.5"
                 >
                   <item.Icon className="h-4 w-4 text-indigo-400" />
-                  <p className="mh-num mt-1.5 truncate font-mono text-sm font-semibold text-white sm:mt-2 sm:text-lg">
+                  <p className="mh-num mt-1.5 truncate font-mono text-sm font-semibold text-foreground sm:mt-2 sm:text-lg">
                     {item.value}
                   </p>
                   <p className="truncate font-mono text-[9px] uppercase tracking-wider text-zinc-500 sm:text-[10px]">
@@ -197,12 +197,12 @@ export default function ProfilePage() {
         </section>
 
         {/* Identity Card */}
-        <section className="overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900/60">
-          <div className="h-24 w-full bg-[radial-gradient(ellipse_at_top_left,rgba(99,102,241,0.35),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(245,158,11,0.2),transparent_55%)] border-b border-white/[0.06]" />
+        <section className="overflow-hidden rounded-2xl border border-foreground/[0.08] bg-zinc-900/60">
+          <div className="h-24 w-full bg-[radial-gradient(ellipse_at_top_left,rgba(99,102,241,0.35),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(245,158,11,0.2),transparent_55%)] border-b border-foreground/[0.06]" />
 
           <div className="-mt-12 flex flex-col items-center gap-5 px-6 pb-6 text-center sm:flex-row sm:items-end sm:text-left">
             <div
-              className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-[#09090b] bg-zinc-800 shadow-xl"
+              className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-4 border-background bg-zinc-800 shadow-xl"
             >
               {previewUrl ? (
                 <Image src={previewUrl} alt="avatar" fill className="object-cover" />
@@ -231,7 +231,7 @@ export default function ProfilePage() {
                 </div>
               ) : (
                 <>
-                  <h2 className="text-xl font-semibold text-white">
+                  <h2 className="text-xl font-semibold text-foreground">
                     {userProfile.fullName ?? "Unnamed Collector"}
                   </h2>
                   <p className="mt-0.5 break-all font-mono text-xs text-zinc-400">
@@ -275,14 +275,14 @@ export default function ProfilePage() {
         {/* Details Grid */}
         <div className="grid gap-6 md:grid-cols-3">
           <div className="space-y-6 md:col-span-2">
-            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-6">
-              <h3 className="mb-3 text-sm font-semibold text-white">Collector Bio</h3>
+            <div className="rounded-2xl border border-foreground/[0.08] bg-zinc-900/55 p-6">
+              <h3 className="mb-3 text-sm font-semibold text-foreground">Collector Bio</h3>
               {isEditing ? (
                 <textarea
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   rows={3}
-                  className="w-full rounded-lg border border-white/10 bg-zinc-950/80 p-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-indigo-500/70"
+                  className="w-full rounded-lg border border-foreground/10 bg-zinc-950/80 p-3 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-indigo-500/70"
                   placeholder="Share your interest in Madhubani art or regional craft..."
                 />
               ) : (
@@ -292,9 +292,9 @@ export default function ProfilePage() {
               )}
             </div>
 
-            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-6">
+            <div className="rounded-2xl border border-foreground/[0.08] bg-zinc-900/55 p-6">
               <div className="mb-4 flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-white">Saved Addresses</h3>
+                <h3 className="text-sm font-semibold text-foreground">Saved Addresses</h3>
                 {isEditing && (
                   <Button variant="outline" size="xs" onClick={addAddressField}>
                     <Plus className="h-3 w-3" /> Add Address
@@ -323,7 +323,7 @@ export default function ProfilePage() {
                         </Button>
                       </>
                     ) : (
-                      <div className="flex w-full items-start gap-3 rounded-xl border border-white/[0.06] bg-zinc-950/60 p-3.5">
+                      <div className="flex w-full items-start gap-3 rounded-xl border border-foreground/[0.06] bg-zinc-950/60 p-3.5">
                         <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
                         <p className="break-words text-sm text-zinc-300">{address}</p>
                       </div>
@@ -338,8 +338,8 @@ export default function ProfilePage() {
           </div>
 
           <div className="space-y-6">
-            <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-6">
-              <h3 className="border-b border-white/[0.06] pb-3 text-sm font-semibold text-white">
+            <div className="space-y-4 rounded-2xl border border-foreground/[0.08] bg-zinc-900/55 p-6">
+              <h3 className="border-b border-foreground/[0.06] pb-3 text-sm font-semibold text-foreground">
                 Contact Information
               </h3>
 
@@ -372,7 +372,7 @@ export default function ProfilePage() {
 
             <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-5">
               <ShieldCheck className="h-5 w-5 text-emerald-400" />
-              <h3 className="mt-3 text-sm font-semibold text-white">
+              <h3 className="mt-3 text-sm font-semibold text-foreground">
                 Verified Profile
               </h3>
               <p className="mt-1 text-xs leading-5 text-zinc-400">
@@ -386,10 +386,10 @@ export default function ProfilePage() {
           {preferenceCards.map((card) => (
             <div
               key={card.title}
-              className="rounded-2xl border border-white/[0.08] bg-zinc-900/45 p-5"
+              className="rounded-2xl border border-foreground/[0.08] bg-zinc-900/45 p-5"
             >
               <card.Icon className="h-4 w-4 text-indigo-400" />
-              <h3 className="mt-3 text-sm font-semibold text-white">{card.title}</h3>
+              <h3 className="mt-3 text-sm font-semibold text-foreground">{card.title}</h3>
               <p className="mt-1 text-xs leading-5 text-zinc-400">{card.copy}</p>
             </div>
           ))}

@@ -115,20 +115,20 @@ function LoginContent() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-[80vh] items-center justify-center bg-[#09090b]">
+      <div className="flex min-h-[80vh] items-center justify-center bg-background">
         <Loader2 className="h-7 w-7 animate-spin text-indigo-400" />
       </div>
     );
   }
 
   return (
-    <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-[#09090b]">
+    <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-background">
       <div className="mh-grid-bg pointer-events-none absolute inset-0 opacity-60" />
 
       <div className="relative grid min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_0.95fr]">
         {/* Left Artwork Showcase Panel */}
         <section className="hidden p-5 pr-0 lg:block">
-          <div className="relative h-full min-h-[560px] overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
+          <div className="relative h-full min-h-[560px] overflow-hidden rounded-2xl border border-foreground/10 bg-zinc-900">
             <Image
               src="/images/maithil-art-gallery-hero.png"
               alt="Maithil art gallery"
@@ -139,11 +139,11 @@ function LoginContent() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/35 to-zinc-950/20" />
             <div className="absolute bottom-10 left-10 right-10 max-w-md space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-zinc-950/75 px-3 py-1 text-xs text-zinc-200 backdrop-blur-md">
+              <div className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-zinc-950/75 px-3 py-1 text-xs text-zinc-200 backdrop-blur-md">
                 <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
                 MaithilHaat Atelier
               </div>
-              <h1 className="text-3xl font-semibold leading-tight text-white xl:text-4xl">
+              <h1 className="text-3xl font-semibold leading-tight text-foreground xl:text-4xl">
                 Handmade stories from Bihar, delivered cleanly.
               </h1>
               <p className="text-sm text-zinc-300">
@@ -161,9 +161,9 @@ function LoginContent() {
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-400/30 bg-gradient-to-br from-indigo-500 to-violet-600 font-mono text-xs font-bold text-white">
                   MH
                 </span>
-                <span className="text-sm font-semibold text-white">MaithilHaat</span>
+                <span className="text-sm font-semibold text-foreground">MaithilHaat</span>
               </Link>
-              <h2 className="pt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              <h2 className="pt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 Sign in to your account
               </h2>
               <p className="text-sm text-zinc-400">
@@ -229,7 +229,7 @@ function LoginContent() {
                             <button
                               type="button"
                               onClick={() => setShowPassword((value) => !value)}
-                              className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-white/5 hover:text-white"
+                              className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-foreground/5 hover:text-foreground"
                               aria-label={showPassword ? "Hide password" : "Show password"}
                             >
                               {showPassword ? (
@@ -267,11 +267,11 @@ function LoginContent() {
               </Form>
 
               <div className="my-5 flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/[0.08]" />
+                <div className="h-px flex-1 bg-foreground/[0.08]" />
                 <span className="text-[11px] uppercase tracking-wider text-zinc-500">
                   or continue with
                 </span>
-                <div className="h-px flex-1 bg-white/[0.08]" />
+                <div className="h-px flex-1 bg-foreground/[0.08]" />
               </div>
 
               <GoogleSignInButton
@@ -300,7 +300,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[80vh] items-center justify-center bg-[#09090b]">
+        <div className="flex min-h-[80vh] items-center justify-center bg-background">
           <Loader2 className="h-7 w-7 animate-spin text-indigo-400" />
         </div>
       }

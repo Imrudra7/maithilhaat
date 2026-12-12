@@ -128,7 +128,7 @@ export default function QuickCategories() {
 
   if (visibleCategories.length === 0) {
     return (
-      <div className="flex min-h-28 items-center justify-center gap-3 rounded-2xl border border-dashed border-white/10 bg-zinc-900/40 px-6 text-sm text-zinc-400 sm:min-h-32">
+      <div className="flex min-h-28 items-center justify-center gap-3 rounded-2xl border border-dashed border-foreground/10 bg-zinc-900/40 px-6 text-sm text-zinc-400 sm:min-h-32">
         <PackageOpen className="h-5 w-5 text-indigo-400" />
         <span>Categories are being curated for this drop.</span>
       </div>
@@ -154,7 +154,7 @@ export default function QuickCategories() {
           <Link
             key={`${category.id}-${index}`}
             href={`/shop?categoryId=${category.id}`}
-            className="mh-card-hover mh-press group flex h-28 w-[205px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-3.5 backdrop-blur-xl sm:h-32 sm:w-[290px] sm:p-4"
+            className="mh-card-hover mh-press group flex h-28 w-[205px] shrink-0 snap-start flex-col justify-between rounded-2xl border border-foreground/[0.08] bg-zinc-900/60 p-3.5 backdrop-blur-xl sm:h-32 sm:w-[290px] sm:p-4"
           >
             <div className="flex items-start justify-between gap-2">
               <div

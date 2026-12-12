@@ -121,18 +121,18 @@ export function ProductReviewsSection({
   const breakdown = summary?.ratingBreakdown ?? {};
 
   return (
-    <section className="mt-10 rounded-2xl border border-white/[0.08] bg-zinc-900/45 p-5 sm:p-7">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
+    <section className="mt-10 rounded-2xl border border-foreground/[0.08] bg-zinc-900/45 p-5 sm:p-7">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-foreground/[0.08] pb-5">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-indigo-400">
             Collector Reviews
           </p>
-          <h2 className="mt-1 text-xl font-semibold text-white sm:text-2xl">
+          <h2 className="mt-1 text-xl font-semibold text-foreground sm:text-2xl">
             Ratings &amp; Feedback
           </h2>
         </div>
         <div className="flex items-center gap-3">
-          <span className="mh-num font-mono text-3xl font-bold text-white">
+          <span className="mh-num font-mono text-3xl font-bold text-foreground">
             {total > 0 ? avg.toFixed(1) : "—"}
           </span>
           <div>
@@ -149,7 +149,7 @@ export function ProductReviewsSection({
       <div className="grid gap-8 lg:grid-cols-[320px_1fr]">
         {/* Left: Rating Distribution + Write Review Form */}
         <div className="space-y-6">
-          <div className="space-y-2 rounded-xl border border-white/[0.06] bg-zinc-950/60 p-4">
+          <div className="space-y-2 rounded-xl border border-foreground/[0.06] bg-zinc-950/60 p-4">
             {[5, 4, 3, 2, 1].map((star) => {
               const count = Number(breakdown[String(star)] ?? 0);
               const pct = total > 0 ? Math.round((count / total) * 100) : 0;
@@ -170,8 +170,8 @@ export function ProductReviewsSection({
             })}
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-zinc-950/60 p-4">
-            <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
+          <div className="rounded-xl border border-foreground/[0.08] bg-zinc-950/60 p-4">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <MessageSquarePlus className="h-4 w-4 text-indigo-400" />
               Write a Review
             </h3>
@@ -235,7 +235,7 @@ export function ProductReviewsSection({
                   placeholder="Share craft quality, packaging, or delivery experience..."
                   rows={3}
                   maxLength={2000}
-                  className="w-full rounded-xl border border-white/[0.1] bg-zinc-900/80 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-400/50 focus:outline-none"
+                  className="w-full rounded-xl border border-foreground/[0.1] bg-zinc-900/80 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-indigo-400/50 focus:outline-none"
                 />
 
                 <Button
@@ -265,7 +265,7 @@ export function ProductReviewsSection({
               <Loader2 className="h-5 w-5 animate-spin" />
             </div>
           ) : !summary || summary.reviews.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/[0.08] bg-zinc-950/40 p-8 text-center">
+            <div className="rounded-xl border border-dashed border-foreground/[0.08] bg-zinc-950/40 p-8 text-center">
               <p className="text-sm font-medium text-zinc-300">
                 Be the first to review this piece
               </p>
@@ -279,7 +279,7 @@ export function ProductReviewsSection({
               return (
                 <article
                   key={rev.id}
-                  className="rounded-xl border border-white/[0.07] bg-zinc-950/60 p-4"
+                  className="rounded-xl border border-foreground/[0.07] bg-zinc-950/60 p-4"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -290,7 +290,7 @@ export function ProductReviewsSection({
                         </span>
                       </div>
                       {rev.title && (
-                        <h4 className="mt-1.5 text-sm font-semibold text-white">
+                        <h4 className="mt-1.5 text-sm font-semibold text-foreground">
                           {rev.title}
                         </h4>
                       )}
@@ -304,7 +304,7 @@ export function ProductReviewsSection({
                           type="button"
                           onClick={() => handleDelete(rev.id)}
                           disabled={deletingId === rev.id}
-                          className="rounded-md p-1 text-zinc-500 hover:bg-white/5 hover:text-rose-400"
+                          className="rounded-md p-1 text-zinc-500 hover:bg-foreground/5 hover:text-rose-400"
                           aria-label="Delete your review"
                         >
                           {deletingId === rev.id ? (

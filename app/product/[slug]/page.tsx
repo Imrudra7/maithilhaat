@@ -85,7 +85,7 @@ function getApiMessage(error: unknown, fallback: string) {
 
 function ProductDetailSkeleton() {
   return (
-    <main className="min-h-screen bg-[#09090b] py-6 sm:py-8">
+    <main className="min-h-screen bg-background py-6 sm:py-8">
       <div className="container mx-auto max-w-7xl px-3 sm:px-4">
         <Skeleton className="mb-5 h-4 w-48" />
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
@@ -97,7 +97,7 @@ function ProductDetailSkeleton() {
               <Skeleton className="h-16 rounded-xl sm:h-20" />
             </div>
           </div>
-          <div className="space-y-5 rounded-2xl border border-white/[0.08] bg-zinc-900/50 p-5 sm:p-6">
+          <div className="space-y-5 rounded-2xl border border-foreground/[0.08] bg-zinc-900/50 p-5 sm:p-6">
             <Skeleton className="h-5 w-28 rounded-full" />
             <Skeleton className="h-9 w-3/4" />
             <Skeleton className="h-24 w-full rounded-xl" />
@@ -189,8 +189,8 @@ export default function ProductPage() {
 
   if (!product) {
     return (
-      <div className="flex min-h-[65vh] flex-col items-center justify-center gap-4 bg-[#09090b] px-4 text-center">
-        <h2 className="text-2xl font-semibold text-white">Artwork not found</h2>
+      <div className="flex min-h-[65vh] flex-col items-center justify-center gap-4 bg-background px-4 text-center">
+        <h2 className="text-2xl font-semibold text-foreground">Artwork not found</h2>
         <p className="text-sm text-zinc-400">
           This piece may have been archived or moved to another collection.
         </p>
@@ -251,7 +251,7 @@ export default function ProductPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#09090b] py-5 pb-28 sm:py-8 lg:pb-12">
+    <main className="min-h-screen bg-background py-5 pb-28 sm:py-8 lg:pb-12">
       <div className="container mx-auto max-w-7xl px-3 sm:px-4">
         {/* Breadcrumb */}
         <nav className="mb-4 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-500 sm:mb-6 sm:text-[11px]">
@@ -288,7 +288,7 @@ export default function ProductPage() {
               </div>
 
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-zinc-400 sm:mt-3 sm:text-xs">
-                <span className="rounded-md border border-white/[0.08] bg-zinc-900/80 px-2.5 py-1">
+                <span className="rounded-md border border-foreground/[0.08] bg-zinc-900/80 px-2.5 py-1">
                   Handcrafted Edition
                 </span>
                 <span className="rounded-md border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">
@@ -305,7 +305,7 @@ export default function ProductPage() {
               ].map((item) => (
                 <div
                   key={item.text}
-                  className="min-w-0 rounded-xl border border-white/[0.08] bg-zinc-900/55 p-2.5 text-center sm:p-3"
+                  className="min-w-0 rounded-xl border border-foreground/[0.08] bg-zinc-900/55 p-2.5 text-center sm:p-3"
                 >
                   <item.icon className="mx-auto h-4 w-4 text-indigo-400" />
                   <p className="mt-1 truncate font-mono text-[9px] uppercase tracking-wider text-zinc-400 sm:text-[10px]">
@@ -338,7 +338,7 @@ export default function ProductPage() {
               </div>
 
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-4xl">
+                <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl md:text-4xl">
                   {product.name}
                 </h1>
                 <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-zinc-400 sm:mt-3 sm:text-sm">
@@ -354,9 +354,9 @@ export default function ProductPage() {
               </div>
 
               {/* Price Panel */}
-              <div className="rounded-xl border border-white/[0.08] bg-zinc-950/70 p-4">
+              <div className="rounded-xl border border-foreground/[0.08] bg-zinc-950/70 p-4">
                 <div className="flex flex-wrap items-baseline gap-3">
-                  <span className="mh-num font-mono text-2xl font-semibold text-white sm:text-3xl">
+                  <span className="mh-num font-mono text-2xl font-semibold text-foreground sm:text-3xl">
                     ₹{selectedVariant?.salePrice.toLocaleString()}
                   </span>
                   {discount > 0 && (
@@ -378,7 +378,7 @@ export default function ProductPage() {
               </p>
 
               {/* Variant Selector */}
-              <div className="space-y-3 border-y border-white/[0.08] py-4 sm:py-5">
+              <div className="space-y-3 border-y border-foreground/[0.08] py-4 sm:py-5">
                 <Label className="font-mono text-xs uppercase tracking-widest text-zinc-400">
                   Choose Edition
                 </Label>
@@ -405,7 +405,7 @@ export default function ProductPage() {
                         />
                         <Label
                           htmlFor={variant.id}
-                          className="mh-press cursor-pointer rounded-xl border border-white/10 bg-zinc-900/70 px-3.5 py-2.5 text-xs font-medium text-zinc-300 transition-colors hover:border-white/25 hover:text-white peer-data-[state=checked]:border-indigo-500 peer-data-[state=checked]:bg-indigo-500/15 peer-data-[state=checked]:text-indigo-200 sm:px-4 sm:text-sm"
+                          className="mh-press cursor-pointer rounded-xl border border-foreground/10 bg-zinc-900/70 px-3.5 py-2.5 text-xs font-medium text-zinc-300 transition-colors hover:border-foreground/25 hover:text-white peer-data-[state=checked]:border-indigo-500 peer-data-[state=checked]:bg-indigo-500/15 peer-data-[state=checked]:text-indigo-200 sm:px-4 sm:text-sm"
                         >
                           {variantLabel}
                         </Label>
@@ -455,11 +455,11 @@ export default function ProductPage() {
               {/* Collapsible Specs */}
               <details
                 open
-                className="group rounded-xl border border-white/[0.08] bg-zinc-950/60 p-4"
+                className="group rounded-xl border border-foreground/[0.08] bg-zinc-950/60 p-4"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
                   <div>
-                    <span className="block text-sm font-semibold text-white">
+                    <span className="block text-sm font-semibold text-foreground">
                       Piece Specifications
                     </span>
                     <span className="text-xs text-zinc-500">
@@ -468,7 +468,7 @@ export default function ProductPage() {
                   </div>
                   <ChevronDown className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180" />
                 </summary>
-                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.06] pt-3">
+                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-foreground/[0.06] pt-3">
                   {productHighlights.map((item) => (
                     <div key={item.label} className="min-w-0">
                       <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
@@ -481,11 +481,11 @@ export default function ProductPage() {
                   ))}
                 </div>
                 {attributeEntries.length > 0 && (
-                  <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-white/[0.06] pt-3">
+                  <div className="mt-3 grid grid-cols-2 gap-2.5 border-t border-foreground/[0.06] pt-3">
                     {attributeEntries.map(([key, value]) => (
                       <div
                         key={key}
-                        className="min-w-0 rounded-lg border border-white/[0.06] bg-zinc-900/70 p-2.5"
+                        className="min-w-0 rounded-lg border border-foreground/[0.06] bg-zinc-900/70 p-2.5"
                       >
                         <p className="truncate font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                           {key}
@@ -525,12 +525,12 @@ export default function ProductPage() {
       </div>
 
       {/* Smartphone Sticky Thumb-Zone Buy Bar (sits cleanly above MobileBottomNav) */}
-      <div className="fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-30 border-t border-white/[0.1] bg-[#09090b]/95 px-3 py-2.5 backdrop-blur-2xl lg:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-30 border-t border-foreground/[0.1] bg-background/95 px-3 py-2.5 backdrop-blur-2xl lg:hidden">
         <div className="container mx-auto flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-[11px] text-zinc-400">{product.name}</p>
             <div className="flex items-baseline gap-2">
-              <span className="mh-num font-mono text-base font-semibold text-white">
+              <span className="mh-num font-mono text-base font-semibold text-foreground">
                 ₹{selectedVariant?.salePrice.toLocaleString()}
               </span>
               {discount > 0 && (
@@ -612,13 +612,13 @@ function ProductRail({
   };
 
   return (
-    <section className="mt-12 space-y-5 border-t border-white/[0.08] pt-8 sm:mt-14 sm:pt-10">
+    <section className="mt-12 space-y-5 border-t border-foreground/[0.08] pt-8 sm:mt-14 sm:pt-10">
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-indigo-400">
             {eyebrow}
           </p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             {title}
           </h2>
         </div>
@@ -630,12 +630,12 @@ function ProductRail({
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </SheetTrigger>
-          <SheetContent className="w-[94vw] overflow-y-auto border-l border-white/10 bg-[#09090b] p-0 text-zinc-100 sm:max-w-none md:w-[720px] lg:w-[860px]">
-            <SheetHeader className="border-b border-white/[0.08] p-5">
+          <SheetContent className="w-[94vw] overflow-y-auto border-l border-foreground/10 bg-background p-0 text-zinc-100 sm:max-w-none md:w-[720px] lg:w-[860px]">
+            <SheetHeader className="border-b border-foreground/[0.08] p-5">
               <p className="font-mono text-[11px] uppercase tracking-widest text-indigo-400">
                 {eyebrow}
               </p>
-              <SheetTitle className="text-xl text-white">{title}</SheetTitle>
+              <SheetTitle className="text-xl text-foreground">{title}</SheetTitle>
             </SheetHeader>
             <div className="grid grid-cols-1 gap-3 p-4 min-[400px]:grid-cols-2 sm:gap-4 sm:p-5 xl:grid-cols-3">
               {products.map((item) => (
@@ -654,7 +654,7 @@ function ProductRail({
             size="icon-lg"
             aria-label={`Scroll ${title} left`}
             onClick={() => scrollRail("left")}
-            className="hidden sm:inline-flex absolute left-0 top-1/2 z-20 -translate-x-2 -translate-y-1/2 rounded-full border-white/15 bg-zinc-950/90 backdrop-blur-md"
+            className="hidden sm:inline-flex absolute left-0 top-1/2 z-20 -translate-x-2 -translate-y-1/2 rounded-full border-foreground/15 bg-zinc-950/90 backdrop-blur-md"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
@@ -681,7 +681,7 @@ function ProductRail({
             size="icon-lg"
             aria-label={`Scroll ${title} right`}
             onClick={() => scrollRail("right")}
-            className="hidden sm:inline-flex absolute right-0 top-1/2 z-20 translate-x-2 -translate-y-1/2 rounded-full border-white/15 bg-zinc-950/90 backdrop-blur-md"
+            className="hidden sm:inline-flex absolute right-0 top-1/2 z-20 translate-x-2 -translate-y-1/2 rounded-full border-foreground/15 bg-zinc-950/90 backdrop-blur-md"
           >
             <ArrowRight className="h-4 w-4" />
           </Button>

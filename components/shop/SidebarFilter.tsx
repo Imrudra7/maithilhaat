@@ -51,7 +51,7 @@ export default function SidebarFilter() {
               className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                 !selectedCategoryId
                   ? "border-indigo-500/35 bg-indigo-500/15 text-indigo-200"
-                  : "border-transparent bg-zinc-900/50 text-zinc-400 hover:border-white/10 hover:bg-zinc-900 hover:text-zinc-100"
+                  : "border-transparent bg-zinc-900/50 text-zinc-400 hover:border-foreground/10 hover:bg-zinc-900 hover:text-zinc-100"
               }`}
             >
               <span>All Products</span>
@@ -67,7 +67,7 @@ export default function SidebarFilter() {
                   className={`flex items-center justify-between rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                     active
                       ? "border-indigo-500/35 bg-indigo-500/15 text-indigo-200"
-                      : "border-transparent bg-zinc-900/50 text-zinc-400 hover:border-white/10 hover:bg-zinc-900 hover:text-zinc-100"
+                      : "border-transparent bg-zinc-900/50 text-zinc-400 hover:border-foreground/10 hover:bg-zinc-900 hover:text-zinc-100"
                   }`}
                 >
                   <span className="truncate">{cat.name}</span>

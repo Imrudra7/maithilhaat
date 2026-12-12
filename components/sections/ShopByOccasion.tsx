@@ -36,7 +36,7 @@ const occasions = [
 
 export default function ShopByOccasion() {
   return (
-    <section className="relative border-t border-white/[0.06] py-12 md:py-20">
+    <section className="relative border-t border-foreground/[0.06] py-12 md:py-20">
       <div className="container mx-auto px-3 sm:px-4">
         <Reveal>
           <div className="mb-7 flex flex-col gap-4 md:mb-8 md:flex-row md:items-end md:justify-between">
@@ -45,7 +45,7 @@ export default function ShopByOccasion() {
                 <Sparkles className="h-3.5 w-3.5" />
                 Curated by Moment
               </p>
-              <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-4xl">
+              <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl md:text-4xl">
                 Discover by occasion
               </h2>
               <p className="text-sm text-zinc-400 sm:text-base">
@@ -55,7 +55,7 @@ export default function ShopByOccasion() {
 
             <Link
               href="/shop"
-              className="mh-press inline-flex h-10 w-fit items-center gap-2 rounded-lg border border-white/10 bg-zinc-900/75 px-4 text-sm font-medium text-zinc-200 transition-colors hover:border-white/20 hover:bg-zinc-800 hover:text-white"
+              className="mh-press inline-flex h-10 w-fit items-center gap-2 rounded-lg border border-foreground/10 bg-zinc-900/75 px-4 text-sm font-medium text-zinc-200 transition-colors hover:border-foreground/20 hover:bg-zinc-800 hover:text-foreground"
             >
               View full catalog
               <ArrowRight className="h-4 w-4" />
@@ -69,7 +69,7 @@ export default function ShopByOccasion() {
               <Link
                 key={occasion.title}
                 href="/shop"
-                className="mh-card-hover mh-press group relative min-h-[250px] overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900 sm:min-h-[320px]"
+                className="mh-card-hover mh-press group relative min-h-[250px] overflow-hidden rounded-2xl border border-foreground/[0.08] bg-zinc-900 sm:min-h-[320px]"
               >
                 <Image
                   src={occasion.image}
@@ -81,13 +81,13 @@ export default function ShopByOccasion() {
                 <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-zinc-950/20" />
 
                 <div className="relative flex h-full min-h-[250px] flex-col justify-end p-4 sm:min-h-[320px] sm:p-5">
-                  <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-zinc-950/75 text-indigo-300 backdrop-blur-md sm:mb-3 sm:h-10 sm:w-10">
+                  <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-xl border border-foreground/15 bg-zinc-950/75 text-indigo-300 backdrop-blur-md sm:mb-3 sm:h-10 sm:w-10">
                     <occasion.Icon className="h-4 w-4" />
                   </div>
                   <p className="font-mono text-[10px] uppercase tracking-widest text-amber-300">
                     {occasion.eyebrow}
                   </p>
-                  <h3 className="mt-1 text-base font-semibold text-white sm:text-lg">
+                  <h3 className="mt-1 text-base font-semibold text-foreground sm:text-lg">
                     {occasion.title}
                   </h3>
                   <p className="mt-1 line-clamp-2 text-xs leading-5 text-zinc-300 sm:line-clamp-none">

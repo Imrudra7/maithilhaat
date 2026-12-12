@@ -60,7 +60,7 @@ function resolveCartImage(imageUrl: string | Blob | undefined) {
 
 function CartSkeleton() {
   return (
-    <main className="min-h-screen bg-[#09090b] py-8 md:py-10">
+    <main className="min-h-screen bg-background py-8 md:py-10">
       <div className="container mx-auto max-w-6xl px-4">
         <Skeleton className="mb-6 h-36 w-full rounded-2xl" />
         <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
@@ -68,7 +68,7 @@ function CartSkeleton() {
             {Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="flex gap-4 rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-4"
+                className="flex gap-4 rounded-2xl border border-foreground/[0.08] bg-zinc-900/55 p-4"
               >
                 <Skeleton className="h-24 w-24 shrink-0 rounded-xl sm:h-28 sm:w-28" />
                 <div className="flex flex-1 flex-col justify-between py-1">
@@ -197,7 +197,7 @@ export default function CartPage() {
   const totalAmount = Number(cart?.toPay ?? 0);
 
   return (
-    <main className="min-h-screen bg-[#09090b] py-5 pb-28 sm:py-10 lg:pb-12">
+    <main className="min-h-screen bg-background py-5 pb-28 sm:py-10 lg:pb-12">
       <div className="container mx-auto max-w-6xl space-y-5 px-3 sm:space-y-6 sm:px-4">
         {/* Header Banner */}
         <section className="mh-surface-elevated relative overflow-hidden rounded-2xl p-5 sm:p-7">
@@ -208,7 +208,7 @@ export default function CartPage() {
                 <Sparkles className="h-3.5 w-3.5" />
                 Collector Bag
               </div>
-              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-4xl">
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
                 Review your selections
               </h1>
               <p className="mt-1.5 text-sm text-zinc-400">
@@ -217,11 +217,11 @@ export default function CartPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="rounded-xl border border-white/[0.08] bg-zinc-900/70 px-4 py-2.5 text-right">
+              <div className="rounded-xl border border-foreground/[0.08] bg-zinc-900/70 px-4 py-2.5 text-right">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                   Pieces
                 </p>
-                <p className="mh-num font-mono text-lg font-semibold text-white">
+                <p className="mh-num font-mono text-lg font-semibold text-foreground">
                   {items.length}
                 </p>
               </div>
@@ -261,14 +261,14 @@ export default function CartPage() {
               return (
                 <article
                   key={item.cartItemId}
-                  className={`mh-card-hover relative overflow-hidden rounded-2xl border border-white/[0.08] bg-zinc-900/60 p-4 backdrop-blur-xl transition-opacity duration-200 ${
+                  className={`mh-card-hover relative overflow-hidden rounded-2xl border border-foreground/[0.08] bg-zinc-900/60 p-4 backdrop-blur-xl transition-opacity duration-200 ${
                     isBusy ? "opacity-75" : "opacity-100"
                   }`}
                 >
                   <div className="flex flex-col gap-4 sm:flex-row">
                     <Link
                       href={itemHref}
-                      className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-zinc-900 sm:h-28 sm:w-28"
+                      className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-foreground/10 bg-zinc-900 sm:h-28 sm:w-28"
                     >
                       <img
                         src={resolveCartImage(item.imageUrl)}
@@ -285,13 +285,13 @@ export default function CartPage() {
                         <div className="min-w-0">
                           <Link
                             href={itemHref}
-                            className="block truncate text-base font-semibold text-white transition-colors hover:text-indigo-300"
+                            className="block truncate text-base font-semibold text-foreground transition-colors hover:text-indigo-300"
                           >
                             {item.productName || "Handmade Artwork"}
                           </Link>
                           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
                             {item.variantLabel && (
-                              <span className="rounded-md border border-white/10 bg-zinc-800/80 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
+                              <span className="rounded-md border border-foreground/10 bg-zinc-800/80 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
                                 {item.variantLabel}
                               </span>
                             )}
@@ -308,7 +308,7 @@ export default function CartPage() {
                           onClick={() => removeItem(item.cartItemId)}
                           disabled={isBusy}
                           aria-label={`Remove ${item.productName ?? "item"}`}
-                          className="mh-press flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-zinc-950/70 text-zinc-400 transition-colors hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
+                          className="mh-press flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-foreground/[0.08] bg-zinc-950/70 text-zinc-400 transition-colors hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-50"
                         >
                           {isBusy ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -320,7 +320,7 @@ export default function CartPage() {
 
                       <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
                         {/* Stepper with fixed widths — ZERO horizontal shift */}
-                        <div className="inline-flex items-center gap-1 rounded-xl border border-white/10 bg-zinc-950/80 p-1">
+                        <div className="inline-flex items-center gap-1 rounded-xl border border-foreground/10 bg-zinc-950/80 p-1">
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.cartItemId, -1)}
@@ -331,7 +331,7 @@ export default function CartPage() {
                             <Minus className="h-3.5 w-3.5" />
                           </button>
 
-                          <span className="mh-num flex h-8 w-9 items-center justify-center font-mono text-sm font-semibold text-white">
+                          <span className="mh-num flex h-8 w-9 items-center justify-center font-mono text-sm font-semibold text-foreground">
                             {isBusy ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin text-indigo-400" />
                             ) : (
@@ -357,7 +357,7 @@ export default function CartPage() {
                             </span>
                           )}
                           <div>
-                            <p className="mh-num font-mono text-lg font-semibold text-white">
+                            <p className="mh-num font-mono text-lg font-semibold text-foreground">
                               {formatAmount(lineTotal)}
                             </p>
                             {unitPrice > discountedPrice && (
@@ -375,11 +375,11 @@ export default function CartPage() {
             })}
 
             {items.length === 0 && (
-              <section className="flex min-h-[340px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/12 bg-zinc-900/40 px-6 py-12 text-center">
+              <section className="flex min-h-[340px] flex-col items-center justify-center rounded-2xl border border-dashed border-foreground/12 bg-zinc-900/40 px-6 py-12 text-center">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-500/25 bg-indigo-500/15 text-indigo-300">
                   <ShoppingBag className="h-6 w-6" />
                 </div>
-                <h2 className="mt-5 text-2xl font-semibold text-white">
+                <h2 className="mt-5 text-2xl font-semibold text-foreground">
                   Your bag is currently empty
                 </h2>
                 <p className="mt-2 max-w-md text-sm text-zinc-400">
@@ -405,11 +405,11 @@ export default function CartPage() {
                   <p className="font-mono text-[10px] uppercase tracking-widest text-indigo-400">
                     Order Summary
                   </p>
-                  <h2 className="mt-1 text-xl font-semibold text-white">
+                  <h2 className="mt-1 text-xl font-semibold text-foreground">
                     Breakdown
                   </h2>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-zinc-900 text-indigo-300">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-foreground/10 bg-zinc-900 text-indigo-300">
                   <PackageCheck className="h-5 w-5" />
                 </div>
               </div>
@@ -444,13 +444,13 @@ export default function CartPage() {
                   </span>
                 </div>
 
-                <Separator className="my-2 bg-white/[0.08]" />
+                <Separator className="my-2 bg-foreground/[0.08]" />
 
                 <div className="flex items-baseline justify-between pt-1">
-                  <span className="text-base font-semibold text-white">
+                  <span className="text-base font-semibold text-foreground">
                     Total Payable
                   </span>
-                  <span className="mh-num font-mono text-2xl font-semibold text-white">
+                  <span className="mh-num font-mono text-2xl font-semibold text-foreground">
                     {formatAmount(totalAmount)}
                   </span>
                 </div>
@@ -470,15 +470,15 @@ export default function CartPage() {
               )}
             </Card>
 
-            <div className="rounded-2xl border border-white/[0.08] bg-zinc-900/55 p-4 space-y-3">
-              <div className="flex items-center gap-2.5 text-sm font-semibold text-white">
+            <div className="rounded-2xl border border-foreground/[0.08] bg-zinc-900/55 p-4 space-y-3">
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-foreground">
                 <Gift className="h-4 w-4 text-indigo-400" />
                 Atelier Care Guarantee
               </div>
               {trustNotes.map((note) => (
                 <div
                   key={note.title}
-                  className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-zinc-950/60 p-3"
+                  className="flex items-start gap-3 rounded-xl border border-foreground/[0.06] bg-zinc-950/60 p-3"
                 >
                   <note.icon className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
                   <div>
@@ -491,7 +491,7 @@ export default function CartPage() {
               ))}
             </div>
 
-            <div className="flex items-start gap-3 rounded-2xl border border-white/[0.08] bg-zinc-900/45 p-4 text-xs leading-5 text-zinc-400">
+            <div className="flex items-start gap-3 rounded-2xl border border-foreground/[0.08] bg-zinc-900/45 p-4 text-xs leading-5 text-zinc-400">
               <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
               <span>
                 End-to-end encrypted checkout with verified UPI, Razorpay cards, and Cash on Delivery.
@@ -503,13 +503,13 @@ export default function CartPage() {
 
       {/* Smartphone Sticky Checkout Dock */}
       {items.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-30 border-t border-white/[0.1] bg-[#09090b]/95 px-3 py-2.5 backdrop-blur-2xl lg:hidden">
+        <div className="fixed inset-x-0 bottom-[calc(58px+env(safe-area-inset-bottom))] z-30 border-t border-foreground/[0.1] bg-background/95 px-3 py-2.5 backdrop-blur-2xl lg:hidden">
           <div className="container mx-auto flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                 Total ({items.length} {items.length === 1 ? "item" : "items"})
               </p>
-              <p className="mh-num font-mono text-lg font-semibold text-white">
+              <p className="mh-num font-mono text-lg font-semibold text-foreground">
                 {formatAmount(totalAmount)}
               </p>
             </div>

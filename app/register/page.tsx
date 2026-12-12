@@ -76,12 +76,12 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-[#09090b]">
+    <main className="relative min-h-[calc(100vh-4rem)] overflow-hidden bg-background">
       <div className="mh-grid-bg pointer-events-none absolute inset-0 opacity-60" />
 
       <div className="relative grid min-h-[calc(100vh-4rem)] lg:grid-cols-[1.05fr_0.95fr]">
         <section className="hidden p-5 pr-0 lg:block">
-          <div className="relative h-full min-h-[560px] overflow-hidden rounded-2xl border border-white/10 bg-zinc-900">
+          <div className="relative h-full min-h-[560px] overflow-hidden rounded-2xl border border-foreground/10 bg-zinc-900">
             <Image
               src="/images/maithil-art-gallery-hero.png"
               alt="Maithil art gallery"
@@ -92,11 +92,11 @@ export default function RegisterPage() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/35 to-zinc-950/20" />
             <div className="absolute bottom-10 left-10 right-10 max-w-md space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-zinc-950/75 px-3 py-1 text-xs text-zinc-200 backdrop-blur-md">
+              <div className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-zinc-950/75 px-3 py-1 text-xs text-zinc-200 backdrop-blur-md">
                 <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
                 Collector Membership
               </div>
-              <h1 className="text-3xl font-semibold leading-tight text-white xl:text-4xl">
+              <h1 className="text-3xl font-semibold leading-tight text-foreground xl:text-4xl">
                 Curate authentic Mithila craft for your home.
               </h1>
               <p className="text-sm text-zinc-300">
@@ -113,9 +113,9 @@ export default function RegisterPage() {
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-400/30 bg-gradient-to-br from-indigo-500 to-violet-600 font-mono text-xs font-bold text-white">
                   MH
                 </span>
-                <span className="text-sm font-semibold text-white">MaithilHaat</span>
+                <span className="text-sm font-semibold text-foreground">MaithilHaat</span>
               </Link>
-              <h2 className="pt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              <h2 className="pt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 Create your account
               </h2>
               <p className="text-sm text-zinc-400">
@@ -197,7 +197,7 @@ export default function RegisterPage() {
                             <button
                               type="button"
                               onClick={() => setShowPassword((value) => !value)}
-                              className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-white/5 hover:text-white"
+                              className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-foreground/5 hover:text-foreground"
                               aria-label={showPassword ? "Hide password" : "Show password"}
                             >
                               {showPassword ? (
@@ -217,7 +217,7 @@ export default function RegisterPage() {
                     control={form.control}
                     name="termsAccepted"
                     render={({ field }) => (
-                      <FormItem className="flex items-start space-x-3 space-y-0 rounded-xl border border-white/[0.08] bg-zinc-950/60 p-3.5">
+                      <FormItem className="flex items-start space-x-3 space-y-0 rounded-xl border border-foreground/[0.08] bg-zinc-950/60 p-3.5">
                         <FormControl>
                           <Checkbox
                             checked={field.value}

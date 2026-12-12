@@ -69,7 +69,7 @@ export default function MithilaShowcaseSlider() {
         ))}
         <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/25 to-zinc-950/20" />
 
-        <div className="absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/75 px-3 py-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md">
+        <div className="absolute left-3.5 top-3.5 inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-zinc-950/75 px-3 py-1 text-[11px] font-medium text-zinc-200 backdrop-blur-md">
           <MapPin className="h-3 w-3 text-amber-300" />
           Bihar se
         </div>
@@ -79,12 +79,12 @@ export default function MithilaShowcaseSlider() {
         </div>
 
         <div className="absolute bottom-3.5 left-3.5 right-3.5 space-y-3">
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-zinc-950/80 px-3.5 py-2.5 backdrop-blur-xl">
+          <div className="flex items-center gap-3 rounded-xl border border-foreground/10 bg-zinc-950/80 px-3.5 py-2.5 backdrop-blur-xl">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-indigo-500/30 bg-indigo-500/20 text-indigo-300">
               <Palette className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-white">
+              <p className="truncate text-sm font-semibold text-foreground">
                 {activeSlide.title}
               </p>
               <p className="truncate text-xs text-zinc-400">
@@ -103,7 +103,7 @@ export default function MithilaShowcaseSlider() {
                 className={`h-1.5 rounded-full transition-all duration-300 ${
                   index === activeIndex
                     ? "w-7 bg-indigo-400"
-                    : "w-2 bg-white/30 hover:bg-white/60"
+                    : "w-2 bg-foreground/30 hover:bg-foreground/60"
                 }`}
               />
             ))}

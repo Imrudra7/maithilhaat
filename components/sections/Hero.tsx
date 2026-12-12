@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden border-b border-white/[0.08] bg-[#09090b] py-8 sm:py-14 lg:py-20">
+    <section className="relative overflow-hidden border-b border-foreground/[0.08] bg-background py-8 sm:py-14 lg:py-20">
       {/* Subtle technical grid & breathing ambient glow */}
       <div className="mh-grid-bg pointer-events-none absolute inset-0 opacity-70" />
       <div className="mh-ambient-breathe pointer-events-none absolute -top-24 left-1/4 h-80 w-80 rounded-full bg-indigo-500/15 blur-[110px]" />
@@ -26,7 +26,7 @@ export default function Hero() {
               >
                 𑒧𑒹𑒟𑒱𑒪𑒮𑒰𑒞
               </p>
-              <h1 className="text-[2rem] font-semibold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.06]">
+              <h1 className="text-[2rem] font-semibold leading-[1.12] tracking-tight text-foreground sm:text-5xl lg:text-6xl lg:leading-[1.06]">
                 Handcrafted Mithila art,{" "}
                 <span className="bg-gradient-to-r from-indigo-300 via-violet-300 to-amber-200 bg-clip-text text-transparent">
                   curated cleanly.
@@ -63,9 +63,9 @@ export default function Hero() {
             </div>
 
             {/* Responsive Telemetry Strip — compact on 320px phones */}
-            <div className="grid max-w-lg grid-cols-3 gap-2 border-t border-white/[0.08] pt-5 sm:gap-4 sm:pt-6">
+            <div className="grid max-w-lg grid-cols-3 gap-2 border-t border-foreground/[0.08] pt-5 sm:gap-4 sm:pt-6">
               <div className="min-w-0">
-                <p className="mh-num font-mono text-base font-semibold text-white sm:text-xl">
+                <p className="mh-num font-mono text-base font-semibold text-foreground sm:text-xl">
                   100%
                 </p>
                 <p className="truncate text-[11px] text-zinc-500 sm:text-xs">
@@ -73,7 +73,7 @@ export default function Hero() {
                 </p>
               </div>
               <div className="min-w-0">
-                <p className="font-mono text-base font-semibold text-white sm:text-xl">
+                <p className="font-mono text-base font-semibold text-foreground sm:text-xl">
                   Bihar
                 </p>
                 <p className="truncate text-[11px] text-zinc-500 sm:text-xs">
@@ -104,23 +104,23 @@ export default function Hero() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/20 to-transparent" />
 
-                <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-zinc-950/75 px-2.5 py-1 text-[10px] font-medium text-zinc-200 backdrop-blur-md sm:left-4 sm:top-4 sm:px-3 sm:text-[11px]">
+                <div className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-foreground/15 bg-zinc-950/75 px-2.5 py-1 text-[10px] font-medium text-zinc-200 backdrop-blur-md sm:left-4 sm:top-4 sm:px-3 sm:text-[11px]">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                   Gallery Archive · 2026
                 </div>
 
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2.5 rounded-xl border border-white/10 bg-zinc-950/85 p-3 backdrop-blur-xl sm:bottom-4 sm:left-4 sm:right-4 sm:p-3.5">
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2.5 rounded-xl border border-foreground/10 bg-zinc-950/85 p-3 backdrop-blur-xl sm:bottom-4 sm:left-4 sm:right-4 sm:p-3.5">
                   <div className="min-w-0">
                     <p className="font-mono text-[9px] uppercase tracking-widest text-indigo-300 sm:text-[10px]">
                       Featured Medium
                     </p>
-                    <p className="mt-0.5 truncate text-xs font-semibold text-white sm:text-sm">
+                    <p className="mt-0.5 truncate text-xs font-semibold text-foreground sm:text-sm">
                       Kachni &amp; Bharni Pigments on Handmade Paper
                     </p>
                   </div>
                   <Link
                     href="/shop"
-                    className="shrink-0 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white hover:text-zinc-950 sm:px-3"
+                    className="shrink-0 rounded-lg border border-foreground/15 bg-foreground/10 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-white hover:text-zinc-950 sm:px-3"
                   >
                     Explore
                   </Link>

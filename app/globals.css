@@ -2,13 +2,69 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Class-based dark mode (next-themes toggles .dark on <html>, default follows system) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   MaithilHaat · "Kohbar" design language
+   Palette from Mithila painting: Sindoor (vermilion), Haldi (turmeric),
+   Neel (indigo ink), Patta (leaf green) on handmade paper / lamp-black ink.
+   We re-map Tailwind's indigo → sindoor and violet/purple → haldi so every
+   existing accent class instantly speaks the Mithila palette.
+   ========================================================================== */
+@theme {
+  --color-indigo-50: #fdf3ee;
+  --color-indigo-100: #fbe3d6;
+  --color-indigo-200: #f5c3a8;
+  --color-indigo-300: var(--sindoor-300);
+  --color-indigo-400: var(--sindoor-400);
+  --color-indigo-500: #c8472a;
+  --color-indigo-600: #a93a22;
+  --color-indigo-700: #8a2f1d;
+  --color-indigo-800: #6f281b;
+  --color-indigo-900: #5b2318;
+  --color-indigo-950: #33100a;
+
+  --color-violet-50: #fff8eb;
+  --color-violet-100: #fdeccb;
+  --color-violet-200: #fadc9f;
+  --color-violet-300: var(--haldi-300);
+  --color-violet-400: var(--haldi-400);
+  --color-violet-500: #e08e1a;
+  --color-violet-600: #c27410;
+  --color-violet-700: #9a5a0e;
+  --color-violet-800: #7a470f;
+  --color-violet-900: #5f3810;
+  --color-violet-950: #341d06;
+
+  --color-purple-300: var(--haldi-300);
+  --color-purple-400: var(--haldi-400);
+  --color-purple-500: #e08e1a;
+  --color-purple-600: #c27410;
+
+  /* Warm "ink & paper" neutral scale (flipped in light mode below) */
+  --color-zinc-50: var(--z-50);
+  --color-zinc-100: var(--z-100);
+  --color-zinc-200: var(--z-200);
+  --color-zinc-300: var(--z-300);
+  --color-zinc-400: var(--z-400);
+  --color-zinc-500: var(--z-500);
+  --color-zinc-600: var(--z-600);
+  --color-zinc-700: var(--z-700);
+  --color-zinc-800: var(--z-800);
+  --color-zinc-900: var(--z-900);
+  --color-zinc-950: var(--z-950);
+
+  --color-neel-500: #2f3f8f;
+  --color-patta-500: #3f7d4a;
+}
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-display), "Iowan Old Style", Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -47,40 +103,119 @@
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
-:root,
-.dark {
-  --radius: 0.75rem;
-  --background: #09090b;
-  --foreground: #f4f4f5;
-  --card: #101014;
-  --card-foreground: #f4f4f5;
-  --popover: #111116;
-  --popover-foreground: #f4f4f5;
-  --primary: #6366f1;
+/* ---------- LIGHT · handmade paper ---------- */
+:root {
+  --radius: 0.85rem;
+
+  --z-50: #1a140f;
+  --z-100: #241c15;
+  --z-200: #33291f;
+  --z-300: #4b3f33;
+  --z-400: #67594a;
+  --z-500: #847565;
+  --z-600: #a69887;
+  --z-700: #cbbfab;
+  --z-800: #e4d9c6;
+  --z-900: #efe6d5;
+  --z-950: #fbf6ec;
+
+  --sindoor-300: #b4482a;
+  --sindoor-400: #a93a22;
+  --haldi-300: #b06a0c;
+  --haldi-400: #9a5a0e;
+
+  --background: #f7f1e5;
+  --foreground: #1f1812;
+  --card: #fffaf1;
+  --card-foreground: #1f1812;
+  --popover: #fffaf1;
+  --popover-foreground: #1f1812;
+  --primary: #c8472a;
   --primary-foreground: #ffffff;
-  --secondary: #18181b;
-  --secondary-foreground: #e4e4e7;
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-  --accent: #1f1f27;
-  --accent-foreground: #f4f4f5;
-  --destructive: #ef4444;
-  --border: rgba(255, 255, 255, 0.09);
-  --input: rgba(255, 255, 255, 0.11);
-  --ring: rgba(99, 102, 241, 0.55);
-  --chart-1: #6366f1;
-  --chart-2: #8b5cf6;
-  --chart-3: #10b981;
-  --chart-4: #f59e0b;
-  --chart-5: #06b6d4;
-  --sidebar: #0d0d11;
-  --sidebar-foreground: #f4f4f5;
-  --sidebar-primary: #6366f1;
+  --secondary: #efe6d5;
+  --secondary-foreground: #2a2119;
+  --muted: #efe6d5;
+  --muted-foreground: #6b5d4d;
+  --accent: #f1e3cf;
+  --accent-foreground: #1f1812;
+  --destructive: #c0261b;
+  --border: rgba(74, 52, 30, 0.14);
+  --input: rgba(74, 52, 30, 0.18);
+  --ring: rgba(200, 71, 42, 0.45);
+  --chart-1: #c8472a;
+  --chart-2: #e08e1a;
+  --chart-3: #3f7d4a;
+  --chart-4: #2f3f8f;
+  --chart-5: #b4482a;
+  --sidebar: #fbf6ec;
+  --sidebar-foreground: #1f1812;
+  --sidebar-primary: #c8472a;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #18181b;
-  --sidebar-accent-foreground: #f4f4f5;
-  --sidebar-border: rgba(255, 255, 255, 0.08);
-  --sidebar-ring: rgba(99, 102, 241, 0.5);
+  --sidebar-accent: #efe6d5;
+  --sidebar-accent-foreground: #1f1812;
+  --sidebar-border: rgba(74, 52, 30, 0.12);
+  --sidebar-ring: rgba(200, 71, 42, 0.45);
+
+  --mh-glow-a: rgba(224, 142, 26, 0.16);
+  --mh-glow-b: rgba(200, 71, 42, 0.1);
+  --mh-motif: rgba(138, 47, 29, 0.07);
+  --mh-shadow: rgba(74, 46, 20, 0.18);
+  --mh-grain-opacity: 0.35;
+  color-scheme: light;
+}
+
+/* ---------- DARK · lamp-black ink ---------- */
+.dark {
+  --z-50: #faf6f0;
+  --z-100: #f3ede4;
+  --z-200: #e5ddd2;
+  --z-300: #cdc2b5;
+  --z-400: #a89c8f;
+  --z-500: #7d7165;
+  --z-600: #574c42;
+  --z-700: #3d342c;
+  --z-800: #2a231d;
+  --z-900: #1c1713;
+  --z-950: #120e0b;
+
+  --sindoor-300: #f0a07e;
+  --sindoor-400: #e8784f;
+  --haldi-300: #f6c46e;
+  --haldi-400: #f0a83a;
+
+  --background: #120e0b;
+  --foreground: #f3ede4;
+  --card: #1a1511;
+  --card-foreground: #f3ede4;
+  --popover: #1c1713;
+  --popover-foreground: #f3ede4;
+  --primary: #d9572f;
+  --primary-foreground: #ffffff;
+  --secondary: #241d18;
+  --secondary-foreground: #e5ddd2;
+  --muted: #241d18;
+  --muted-foreground: #a89c8f;
+  --accent: #2a221c;
+  --accent-foreground: #f3ede4;
+  --destructive: #ef5a44;
+  --border: rgba(243, 222, 196, 0.1);
+  --input: rgba(243, 222, 196, 0.13);
+  --ring: rgba(232, 120, 79, 0.5);
+  --sidebar: #16110e;
+  --sidebar-foreground: #f3ede4;
+  --sidebar-primary: #d9572f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #241d18;
+  --sidebar-accent-foreground: #f3ede4;
+  --sidebar-border: rgba(243, 222, 196, 0.08);
+  --sidebar-ring: rgba(232, 120, 79, 0.5);
+
+  --mh-glow-a: rgba(217, 87, 47, 0.16);
+  --mh-glow-b: rgba(240, 168, 58, 0.08);
+  --mh-motif: rgba(240, 168, 58, 0.045);
+  --mh-shadow: rgba(0, 0, 0, 0.7);
+  --mh-grain-opacity: 0.18;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -89,10 +224,10 @@
   }
 
   html {
-    color-scheme: dark;
     overflow-x: clip;
     scroll-padding-top: 6rem;
     -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
   }
 
   button,
@@ -104,57 +239,150 @@
     @apply bg-background text-foreground font-sans antialiased;
     overflow-x: clip;
     background-image:
-      radial-gradient(ellipse 80% 50% at 50% -15%, rgba(99, 102, 241, 0.14), transparent),
-      radial-gradient(ellipse 55% 40% at 85% 15%, rgba(139, 92, 246, 0.08), transparent);
+      radial-gradient(ellipse 90% 55% at 50% -18%, var(--mh-glow-a), transparent 70%),
+      radial-gradient(ellipse 60% 45% at 92% 8%, var(--mh-glow-b), transparent 70%);
     background-attachment: fixed;
+    transition: background-color 280ms ease, color 280ms ease;
+  }
+
+  /* Handmade-paper grain over everything (pure CSS, no network) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--mh-grain-opacity);
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .dark body::before {
+    mix-blend-mode: screen;
+  }
+
+  h1,
+  h2,
+  .mh-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 50;
+    letter-spacing: -0.018em;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--primary) 60%, transparent);
+    outline-offset: 2px;
+  }
+
+  /* Thin, warm scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
   }
 }
 
-/* Typography utilities */
+/* ==================== Typography ==================== */
 .maithil-display {
-  font-family: var(--font-tirhuta), var(--font-inter), sans-serif;
-  letter-spacing: -0.02em;
+  font-family: var(--font-tirhuta), var(--font-display), serif;
+  letter-spacing: -0.01em;
 }
 
 .mh-num {
   font-variant-numeric: tabular-nums;
 }
 
-/* Surfaces & hairline aesthetics (Linear / Vercel / Raycast style) */
-.mh-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
+.mh-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-indigo-400);
 }
 
+.mh-ink-gradient {
+  background: linear-gradient(100deg, var(--color-indigo-500) 0%, var(--color-violet-500) 60%, var(--color-indigo-400) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ==================== Mithila motifs ==================== */
+/* Kohbar double-line border with a dotted "bharni" band between the lines */
+.mh-kohbar {
+  position: relative;
+}
+.mh-kohbar::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: inherit;
+  pointer-events: none;
+  border: 1px solid color-mix(in oklab, var(--color-indigo-500) 35%, transparent);
+  box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px color-mix(in oklab, var(--color-violet-500) 28%, transparent);
+}
+
+/* Repeating fish-and-lotus band, tinted via mask so it follows the theme */
+.mh-motif-band {
+  height: 14px;
+  background-color: color-mix(in oklab, var(--color-indigo-500) 55%, transparent);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='14' viewBox='0 0 56 14'><path d='M2 7c4-5 10-5 14 0-4 5-10 5-14 0zm14 0l4-3v6z' fill='black'/><circle cx='28' cy='7' r='2.2' fill='black'/><path d='M34 7c3-4 6-4 9 0-3 4-6 4-9 0zM43 7c3-4 6-4 9 0-3 4-6 4-9 0z' fill='black' opacity='.7'/></svg>") repeat-x center / 56px 14px;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='14' viewBox='0 0 56 14'><path d='M2 7c4-5 10-5 14 0-4 5-10 5-14 0zm14 0l4-3v6z' fill='black'/><circle cx='28' cy='7' r='2.2' fill='black'/><path d='M34 7c3-4 6-4 9 0-3 4-6 4-9 0zM43 7c3-4 6-4 9 0-3 4-6 4-9 0z' fill='black' opacity='.7'/></svg>") repeat-x center / 56px 14px;
+}
+
+/* Soft all-over motif wallpaper for hero / empty states */
+.mh-motif-bg {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'><g fill='none' stroke='%23a93a22' stroke-opacity='.09' stroke-width='1.2'><path d='M14 44c8-10 20-10 28 0-8 10-20 10-28 0z'/><path d='M42 44l7-5v10z'/><circle cx='66' cy='22' r='6'/><circle cx='66' cy='22' r='2'/><path d='M60 66c3-6 9-6 12 0-3 6-9 6-12 0z'/></g></svg>");
+  background-size: 88px 88px;
+}
+.dark .mh-motif-bg {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'><g fill='none' stroke='%23f0a83a' stroke-opacity='.07' stroke-width='1.2'><path d='M14 44c8-10 20-10 28 0-8 10-20 10-28 0z'/><path d='M42 44l7-5v10z'/><circle cx='66' cy='22' r='6'/><circle cx='66' cy='22' r='2'/><path d='M60 66c3-6 9-6 12 0-3 6-9 6-12 0z'/></g></svg>");
+}
+
+/* Back-compat: old grid background now renders the motif wallpaper */
+.mh-grid-bg {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'><g fill='none' stroke='%23a93a22' stroke-opacity='.08' stroke-width='1.2'><path d='M14 44c8-10 20-10 28 0-8 10-20 10-28 0z'/><path d='M42 44l7-5v10z'/><circle cx='66' cy='22' r='6'/><circle cx='66' cy='22' r='2'/></g></svg>");
+  background-size: 88px 88px;
+}
+.dark .mh-grid-bg {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='88' height='88' viewBox='0 0 88 88'><g fill='none' stroke='%23f0a83a' stroke-opacity='.06' stroke-width='1.2'><path d='M14 44c8-10 20-10 28 0-8 10-20 10-28 0z'/><path d='M42 44l7-5v10z'/><circle cx='66' cy='22' r='6'/><circle cx='66' cy='22' r='2'/></g></svg>");
+}
+
+/* ==================== Surfaces ==================== */
 .mh-surface {
-  background: rgba(16, 16, 20, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(18px);
+  background: color-mix(in oklab, var(--card) 82%, transparent);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(18px) saturate(1.1);
 }
 
 .mh-surface-elevated {
-  background: linear-gradient(180deg, rgba(24, 24, 30, 0.85) 0%, rgba(15, 15, 19, 0.92) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg,
+      color-mix(in oklab, var(--card) 96%, var(--color-violet-500) 4%) 0%,
+      var(--card) 100%);
+  border: 1px solid var(--border);
   box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 20px 50px -24px rgba(0, 0, 0, 0.85);
+    inset 0 1px 0 0 color-mix(in oklab, white 14%, transparent),
+    0 22px 50px -26px var(--mh-shadow);
 }
 
 .mh-card-hover {
   transition:
-    border-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mh-card-hover:hover {
-  border-color: rgba(255, 255, 255, 0.17);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
-    0 18px 42px -18px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(99, 102, 241, 0.12);
+@media (hover: hover) {
+  .mh-card-hover:hover {
+    border-color: color-mix(in oklab, var(--color-indigo-500) 35%, var(--border));
+    transform: translateY(-2px);
+    box-shadow:
+      0 22px 44px -22px var(--mh-shadow),
+      0 0 0 1px color-mix(in oklab, var(--color-indigo-500) 14%, transparent);
+  }
 }
 
 .mh-press {
@@ -162,133 +390,79 @@
 }
 
 .mh-press:active {
-  transform: scale(0.975);
+  transform: scale(0.97);
 }
 
 .mh-rang-strip,
 .mh-accent-line {
-  background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.75) 25%, rgba(168, 85, 247, 0.75) 55%, rgba(245, 158, 11, 0.65) 85%, transparent);
+  background: linear-gradient(90deg, transparent, var(--color-indigo-500) 22%, var(--color-violet-500) 55%, var(--color-patta-500) 82%, transparent);
 }
 
 .mh-scroll-progress {
   transform-origin: left center;
-  background: linear-gradient(90deg, #6366f1, #8b5cf6, #f59e0b);
+  background: linear-gradient(90deg, var(--color-indigo-500), var(--color-violet-500), var(--color-patta-500));
 }
 
-/* Layout-shift-free shimmer skeleton */
+/* ==================== Motion ==================== */
 @keyframes mh-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 .mh-skeleton {
-  background: linear-gradient(
-    90deg,
-    rgba(39, 39, 42, 0.55) 25%,
-    rgba(63, 63, 70, 0.65) 50%,
-    rgba(39, 39, 42, 0.55) 75%
-  );
+  background: linear-gradient(90deg,
+      color-mix(in oklab, var(--foreground) 6%, transparent) 25%,
+      color-mix(in oklab, var(--foreground) 12%, transparent) 50%,
+      color-mix(in oklab, var(--foreground) 6%, transparent) 75%);
   background-size: 200% 100%;
   animation: mh-shimmer 1.6s ease-in-out infinite;
 }
 
-/* Polished, restrained animations (transform & opacity only -> zero CLS) */
 @keyframes mh-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes mh-enter-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes mh-heart-pop {
-  0% {
-    transform: scale(1);
-  }
-  40% {
-    transform: scale(1.24);
-  }
-  75% {
-    transform: scale(0.92);
-  }
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(1); }
+  40% { transform: scale(1.24); }
+  75% { transform: scale(0.92); }
+  100% { transform: scale(1); }
 }
 
 @keyframes mh-badge-pop {
-  0% {
-    transform: scale(0.84);
-  }
-  60% {
-    transform: scale(1.1);
-  }
-  100% {
-    transform: scale(1);
-  }
+  0% { transform: scale(0.84); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
 }
 
 @keyframes mh-ambient-breathe {
-  0%, 100% {
-    opacity: 0.72;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
 }
 
-.mh-fade-in {
-  animation: mh-fade-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes mh-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
 }
 
-.mh-fade-up {
-  animation: mh-enter-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.mh-fade-up-delay-1 {
-  animation: mh-enter-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 70ms both;
-}
-
-.mh-fade-up-delay-2 {
-  animation: mh-enter-up 440ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
-}
-
-.mh-scroll-reveal {
-  animation: mh-enter-up 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.mh-heart-pop {
-  animation: mh-heart-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.mh-badge-pop {
-  animation: mh-badge-pop 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.mh-ambient-breathe {
-  animation: mh-ambient-breathe 8s ease-in-out infinite;
-}
+.mh-fade-in { animation: mh-fade-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.mh-fade-up { animation: mh-enter-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.mh-fade-up-delay-1 { animation: mh-enter-up 460ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both; }
+.mh-fade-up-delay-2 { animation: mh-enter-up 480ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both; }
+.mh-scroll-reveal { animation: mh-enter-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.mh-heart-pop { animation: mh-heart-pop 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.mh-badge-pop { animation: mh-badge-pop 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+.mh-ambient-breathe { animation: mh-ambient-breathe 8s ease-in-out infinite; }
+.mh-sway { animation: mh-sway 6s ease-in-out infinite; transform-origin: bottom center; }
 
 .mh-icon-glow {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 18%, transparent);
 }
 
 .mh-shine {
@@ -301,12 +475,7 @@
   position: absolute;
   inset: 0;
   transform: translateX(-120%) skewX(-18deg);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.14),
-    transparent
-  );
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
   transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
@@ -316,38 +485,29 @@
 }
 
 .mh-tab-option {
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    box-shadow 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
 }
 
 @keyframes mh-dot-pulse {
-  0%, 80%, 100% {
-    opacity: 0.35;
-    transform: scale(0.85);
-  }
-  40% {
-    opacity: 1;
-    transform: scale(1);
-  }
+  0%, 80%, 100% { opacity: 0.35; transform: scale(0.85); }
+  40% { opacity: 1; transform: scale(1); }
 }
 
-.mh-loader-dot {
-  animation: mh-dot-pulse 1.2s ease-in-out infinite;
+.mh-loader-dot { animation: mh-dot-pulse 1.2s ease-in-out infinite; }
+.mh-loader-dot:nth-child(2) { animation-delay: 0.2s; }
+.mh-loader-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* Horizontal snap rails for mobile carousels */
+.mh-rail {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
-.mh-loader-dot:nth-child(2) {
-  animation-delay: 0.2s;
-}
-.mh-loader-dot:nth-child(3) {
-  animation-delay: 0.4s;
-}
+.mh-rail::-webkit-scrollbar { display: none; }
+.mh-rail > * { scroll-snap-align: start; }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+  html { scroll-behavior: auto; }
   *,
   *::before,
   *::after {

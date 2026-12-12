@@ -10,11 +10,11 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "border-indigo-500/30 bg-indigo-500/15 text-indigo-300",
-        secondary: "border-white/10 bg-zinc-800/90 text-zinc-300",
+        secondary: "border-foreground/10 bg-zinc-800/90 text-zinc-300",
         success: "border-emerald-500/25 bg-emerald-500/15 text-emerald-300",
         warning: "border-amber-500/25 bg-amber-500/15 text-amber-300",
         destructive: "border-red-500/30 bg-red-500/15 text-red-300",
-        outline: "border-white/12 bg-transparent text-zinc-300",
+        outline: "border-foreground/12 bg-transparent text-zinc-300",
         ghost: "border-transparent bg-transparent text-zinc-400",
         link: "border-transparent text-indigo-400 underline-offset-4 hover:underline",
       },

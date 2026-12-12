@@ -37,6 +37,8 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { cartService } from "@/lib/services/cart-service";
+import ThemeToggle from "../theme/ThemeToggle";
+import { BrandMark, BrandWordmark } from "../brand/BrandMark";
 
 const navItems = [
   { href: "/shop", label: "Explore Haat" },
@@ -143,19 +145,20 @@ export default function Navbar() {
   const userInitial = user?.fullName?.charAt(0)?.toUpperCase() || "M";
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#09090b]/85 backdrop-blur-xl">
-      {/* Slim announcement telemetry bar */}
-      <div className="border-b border-white/[0.05] bg-zinc-950/90 px-3 py-1.5 text-[11px] text-zinc-400">
-        <div className="container mx-auto flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-50 w-full border-b border-foreground/[0.08] bg-background/80 backdrop-blur-xl backdrop-saturate-150">
+      {/* Announcement band — sindoor with Mithila motif */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-indigo-700 via-indigo-600 to-violet-600 px-3 py-1.5 text-[11px] text-white">
+        <div className="mh-motif-band pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 opacity-25 [background-color:white]" />
+        <div className="container relative mx-auto flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="inline-flex h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]" />
-            <span className="truncate font-medium">
+            <span className="inline-flex h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-amber-200" />
+            <span className="truncate font-medium tracking-wide">
               Direct from Darbhanga &amp; Madhubani Artisans
             </span>
           </div>
-          <div className="hidden items-center gap-4 font-mono text-[10px] uppercase tracking-wider text-zinc-500 sm:flex">
+          <div className="hidden items-center gap-4 font-mono text-[10px] uppercase tracking-[0.18em] text-white/85 sm:flex">
             <span>Free Shipping Above ₹999</span>
-            <span className="text-zinc-700">•</span>
+            <span className="text-white/40">✿</span>
             <span>Secure UPI &amp; Razorpay</span>
           </div>
         </div>
@@ -178,16 +181,15 @@ export default function Navbar() {
             </SheetTrigger>
             <SheetContent
               side="left"
-              className="w-[86vw] max-w-xs border-r border-white/10 bg-[#09090b] p-0 text-zinc-100"
+              className="w-[86vw] max-w-xs border-r border-foreground/10 bg-background p-0 text-zinc-100"
             >
-              <SheetHeader className="border-b border-white/[0.08] px-5 py-4 text-left">
-                <SheetTitle className="flex items-center gap-2.5 text-base font-semibold text-white">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-500/30 bg-indigo-500/15 font-mono text-xs font-bold text-indigo-300">
-                    MH
-                  </span>
-                  MaithilHaat
+              <SheetHeader className="border-b border-foreground/[0.08] px-5 py-4 text-left">
+                <SheetTitle className="flex items-center gap-2.5 text-base font-semibold text-foreground">
+                  <BrandMark className="h-9 w-9" />
+                  <BrandWordmark />
                 </SheetTitle>
               </SheetHeader>
+              <div className="mh-motif-band opacity-60" />
 
               <div className="space-y-5 p-4">
                 <form onSubmit={handleSearchSubmit} className="relative">
@@ -216,7 +218,7 @@ export default function Navbar() {
                     className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                       pathname === "/"
                         ? "bg-indigo-500/15 text-indigo-300"
-                        : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                        : "text-zinc-300 hover:bg-foreground/[0.06] hover:text-foreground"
                     }`}
                   >
                     <span>Home</span>
@@ -232,7 +234,7 @@ export default function Navbar() {
                         className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                           active
                             ? "bg-indigo-500/15 text-indigo-300"
-                            : "text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                            : "text-zinc-300 hover:bg-foreground/[0.06] hover:text-foreground"
                         }`}
                       >
                         <span>{item.label}</span>
@@ -243,28 +245,33 @@ export default function Navbar() {
                   <Link
                     href="/cart"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+                    className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-300 hover:bg-foreground/[0.06] hover:text-foreground"
                   >
                     <span>Cart</span>
-                    <span className="mh-num rounded-full border border-white/10 bg-zinc-900 px-2 py-0.5 font-mono text-xs text-zinc-300">
+                    <span className="mh-num rounded-full border border-foreground/10 bg-zinc-900 px-2 py-0.5 font-mono text-xs text-zinc-300">
                       {cartCount}
                     </span>
                   </Link>
                 </nav>
 
-                <div className="border-t border-white/[0.08] pt-4">
+                <div className="flex items-center justify-between rounded-xl border border-foreground/[0.08] bg-foreground/[0.02] px-3 py-2">
+                  <span className="text-xs font-medium text-zinc-400">Appearance</span>
+                  <ThemeToggle />
+                </div>
+
+                <div className="border-t border-foreground/[0.08] pt-4">
                   {isLoggedIn ? (
                     <div className="space-y-2">
                       <Link
                         href="/profile"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center gap-3 rounded-lg border border-white/[0.08] bg-zinc-900/70 px-3 py-2.5"
+                        className="flex items-center gap-3 rounded-lg border border-foreground/[0.08] bg-zinc-900/70 px-3 py-2.5"
                       >
                         <div className="flex h-8 w-8 items-center justify-center rounded-md bg-indigo-500/20 text-xs font-bold text-indigo-300">
                           {userInitial}
                         </div>
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-white">
+                          <p className="truncate text-sm font-medium text-foreground">
                             {user?.fullName || "Collector"}
                           </p>
                           <p className="truncate text-xs text-zinc-400">
@@ -301,19 +308,10 @@ export default function Navbar() {
 
           <Link
             href="/"
-            className="group flex shrink-0 items-center gap-2 rounded-lg py-1 pr-1 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
+            className="group flex shrink-0 items-center gap-2.5 rounded-lg py-1 pr-1 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-400/30 bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold tracking-tight text-white shadow-[0_0_20px_-4px_rgba(99,102,241,0.65)] transition-transform duration-150 group-hover:scale-105">
-              MH
-            </div>
-            <div className="flex flex-col leading-none">
-              <span className="text-sm font-semibold tracking-tight text-white sm:text-[15px]">
-                Maithil<span className="text-indigo-400">Haat</span>
-              </span>
-              <span className="hidden text-[10px] font-medium tracking-wider text-zinc-500 sm:inline">
-                MITHILA ATELIER
-              </span>
-            </div>
+            <BrandMark className="h-8 w-8 transition-transform duration-300 group-hover:rotate-[-8deg] sm:h-9 sm:w-9" />
+            <BrandWordmark />
           </Link>
         </div>
 
@@ -325,10 +323,10 @@ export default function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`relative rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-white/[0.08] text-white"
-                    : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100"
+                    ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-300"
+                    : "text-zinc-400 hover:bg-foreground/[0.05] hover:text-foreground"
                 }`}
               >
                 {item.label}
@@ -348,19 +346,19 @@ export default function Navbar() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search artworks, sikki, thekua..."
-            className="h-9 rounded-lg border-white/[0.09] bg-zinc-900/70 pl-9 pr-14 text-xs text-zinc-100 placeholder:text-zinc-500"
+            className="h-9 rounded-full border-foreground/[0.1] bg-card/80 pl-9 pr-14 text-xs text-foreground placeholder:text-zinc-500"
           />
           {searchQuery ? (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-zinc-400 hover:text-white"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-zinc-400 hover:text-foreground"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-white/10 bg-zinc-800/90 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+            <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded border border-foreground/10 bg-zinc-800/90 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
               Enter
             </kbd>
           )}
@@ -383,6 +381,9 @@ export default function Navbar() {
               <Search className="h-4 w-4 text-zinc-300" />
             )}
           </Button>
+
+          {/* Theme toggle (desktop & tablet) */}
+          <ThemeToggle className="hidden sm:flex" />
 
           {/* Wishlist shortcut */}
           <Button
@@ -412,9 +413,9 @@ export default function Navbar() {
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="h-9 gap-2 rounded-lg border-white/10 bg-zinc-900/75 px-2.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800/80"
+                  className="h-9 gap-2 rounded-full border-foreground/10 bg-card/80 pl-1 pr-3 text-xs font-medium text-foreground hover:bg-accent"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-md bg-indigo-500/20 font-mono text-[11px] font-semibold text-indigo-300">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 font-display text-[12px] font-semibold text-white">
                     {userInitial}
                   </span>
                   <span className="hidden max-w-[92px] truncate sm:inline">
@@ -424,48 +425,48 @@ export default function Navbar() {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                className="w-60 rounded-xl border border-white/10 bg-[#111116] p-1.5 text-zinc-200 shadow-2xl"
+                className="w-60 rounded-xl border border-foreground/10 bg-popover p-1.5 text-zinc-200 shadow-2xl"
               >
                 <DropdownMenuLabel className="px-2.5 py-2">
-                  <p className="truncate text-sm font-semibold text-white">
+                  <p className="truncate text-sm font-semibold text-foreground">
                     {user?.fullName || "Collector"}
                   </p>
                   <p className="truncate font-mono text-[11px] text-zinc-400">
                     {user?.email}
                   </p>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-white/[0.08]" />
-                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-white/[0.06] focus:text-white">
+                <DropdownMenuSeparator className="bg-foreground/[0.08]" />
+                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-foreground/[0.06] focus:text-foreground">
                   <Link href="/profile" className="flex items-center gap-2.5">
                     <User className="h-3.5 w-3.5 text-zinc-400" />
                     My Profile
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-white/[0.06] focus:text-white">
+                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-foreground/[0.06] focus:text-foreground">
                   <Link href="/orders" className="flex items-center gap-2.5">
                     <Package className="h-3.5 w-3.5 text-zinc-400" />
                     Order History
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-white/[0.06] focus:text-white">
+                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-foreground/[0.06] focus:text-foreground">
                   <Link href="/wishlist" className="flex items-center gap-2.5">
                     <Heart className="h-3.5 w-3.5 text-rose-400" />
                     Saved Wishlist ({wishlistCount})
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-white/[0.06] focus:text-white">
+                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-foreground/[0.06] focus:text-foreground">
                   <Link href="/dashboard/orders" className="flex items-center gap-2.5">
                     <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
                     Order Console
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-white/[0.06] focus:text-white">
+                <DropdownMenuItem asChild className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium focus:bg-foreground/[0.06] focus:text-foreground">
                   <Link href="/shop" className="flex items-center gap-2.5">
                     <Store className="h-3.5 w-3.5 text-zinc-400" />
                     Explore Catalog
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-white/[0.08]" />
+                <DropdownMenuSeparator className="bg-foreground/[0.08]" />
                 <DropdownMenuItem
                   onClick={logout}
                   className="cursor-pointer rounded-lg px-2.5 py-2 text-xs font-medium text-red-400 focus:bg-red-500/10 focus:text-red-300"
@@ -479,7 +480,7 @@ export default function Navbar() {
             <Button
               asChild
               variant="outline"
-              className="h-9 rounded-lg border-white/12 bg-zinc-900/80 px-3 text-xs font-medium text-white hover:bg-zinc-800 sm:px-3.5"
+              className="h-9 rounded-full border-foreground/12 bg-card/80 px-3.5 text-xs font-medium text-foreground hover:bg-accent sm:px-4"
             >
               <Link href="/login">Sign in</Link>
             </Button>
@@ -488,19 +489,19 @@ export default function Navbar() {
           {/* Cart Button */}
           <Button
             asChild
-            className="h-9 gap-1.5 rounded-lg bg-indigo-500 px-2.5 text-xs font-semibold text-white hover:bg-indigo-400 sm:gap-2 sm:px-3"
+            className="mh-shine h-9 gap-1.5 rounded-full bg-indigo-500 pl-3 pr-1.5 text-xs font-semibold text-white shadow-[0_8px_20px_-8px_rgba(200,71,42,0.75)] hover:bg-indigo-600 sm:gap-2 sm:pl-3.5"
           >
             <Link href="/cart" aria-label={`Shopping cart (${cartCount} items)`}>
               <ShoppingBag className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Cart</span>
               <span
                 key={cartCount}
-                className={`mh-num mh-badge-pop inline-flex h-5 min-w-[20px] items-center justify-center rounded-md px-1 font-mono text-[11px] font-semibold transition-colors ${
+                className={`mh-num mh-badge-pop inline-flex h-6 min-w-[24px] items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold transition-colors ${
                   !cartReady
-                    ? "bg-white/15 text-transparent"
+                    ? "bg-white/20 text-transparent"
                     : cartCount > 0
-                    ? "bg-white text-zinc-950"
-                    : "bg-white/15 text-white/90"
+                    ? "bg-white text-indigo-700"
+                    : "bg-white/20 text-white"
                 }`}
               >
                 {cartCount}
@@ -512,7 +513,7 @@ export default function Navbar() {
 
       {/* Expandable Inline Mobile Search Bar */}
       {mobileSearchOpen && (
-        <div className="mh-fade-in border-t border-white/[0.06] bg-zinc-950/95 px-3 py-2.5 md:hidden">
+        <div className="mh-fade-in border-t border-foreground/[0.06] bg-background/95 px-3 py-2.5 md:hidden">
           <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />

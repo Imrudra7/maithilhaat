@@ -12,15 +12,15 @@ const buttonVariants = cva(
         default:
           "bg-indigo-500 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_2px_rgba(0,0,0,0.4)] hover:bg-indigo-400",
         primaryLight:
-          "bg-zinc-100 text-zinc-950 shadow-sm hover:bg-white",
+          "bg-zinc-100 text-zinc-950 shadow-sm hover:bg-zinc-200",
         destructive:
           "bg-red-500/15 text-red-400 border border-red-500/25 hover:bg-red-500/25 hover:text-red-300",
         outline:
-          "border border-white/10 bg-zinc-900/70 text-zinc-200 hover:border-white/20 hover:bg-zinc-800/80 hover:text-white",
+          "border border-foreground/10 bg-zinc-900/70 text-zinc-200 hover:border-foreground/20 hover:bg-zinc-800/80 hover:text-foreground",
         secondary:
-          "bg-zinc-800/90 text-zinc-100 border border-white/[0.06] hover:bg-zinc-800 hover:border-white/12",
+          "bg-zinc-800/90 text-zinc-100 border border-foreground/[0.06] hover:bg-zinc-800 hover:border-foreground/12",
         ghost:
-          "text-zinc-300 hover:bg-white/[0.06] hover:text-white",
+          "text-zinc-300 hover:bg-foreground/[0.06] hover:text-foreground",
         link: "text-indigo-400 underline-offset-4 hover:underline hover:text-indigo-300",
       },
       size: {
