@@ -388,7 +388,7 @@ export default function ProductPage() {
                 <div
                   ref={galleryRef}
                   onScroll={handleGalleryScroll}
-                  className="mh-rail flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
+                  className="mh-rail flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain touch-pan-x"
                 >
                   {galleryImages.map((imgUrl, idx) => (
                     <div
@@ -757,7 +757,7 @@ export default function ProductPage() {
           role="dialog"
           aria-modal="true"
           aria-label={`${product.name} fullscreen gallery`}
-          className="fixed inset-0 z-[100] flex flex-col bg-black/95 backdrop-blur-md"
+          className="fixed inset-0 z-[100] flex flex-col bg-black"
         >
           {/* Top bar */}
           <div className="flex items-center justify-between px-4 py-3 text-white">
@@ -792,8 +792,8 @@ export default function ProductPage() {
             <div
               ref={lightboxRef}
               onScroll={handleLightboxScroll}
-              className={`mh-rail flex h-full w-full snap-x snap-mandatory scroll-smooth ${
-                lightboxZoomed ? "overflow-auto" : "overflow-x-auto"
+              className={`mh-rail flex h-full w-full snap-x snap-mandatory overscroll-x-contain ${
+                lightboxZoomed ? "overflow-auto" : "overflow-x-auto touch-pan-x"
               }`}
             >
               {galleryImages.map((imgUrl, idx) => (
