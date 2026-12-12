@@ -172,6 +172,49 @@ export default function ProductPage() {
     if (slug) fetchProduct();
   }, [slug]);
 
+  const galleryCount =
+    product?.imageUrls && product.imageUrls.length > 0
+      ? product.imageUrls.length
+      : product?.imageUrl
+      ? 1
+      : 1;
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightboxOpen(false);
+      } else if (e.key === "ArrowRight" && galleryCount > 1) {
+        setLightboxZoomed(false);
+        setActiveImageIdx((prev) => {
+          const next = (prev + 1) % galleryCount;
+          const lb = lightboxRef.current;
+          if (lb) lb.scrollTo({ left: next * lb.clientWidth, behavior: "smooth" });
+          const gal = galleryRef.current;
+          if (gal) gal.scrollTo({ left: next * gal.clientWidth, behavior: "smooth" });
+          return next;
+        });
+      } else if (e.key === "ArrowLeft" && galleryCount > 1) {
+        setLightboxZoomed(false);
+        setActiveImageIdx((prev) => {
+          const next = (prev - 1 + galleryCount) % galleryCount;
+          const lb = lightboxRef.current;
+          if (lb) lb.scrollTo({ left: next * lb.clientWidth, behavior: "smooth" });
+          const gal = galleryRef.current;
+          if (gal) gal.scrollTo({ left: next * gal.clientWidth, behavior: "smooth" });
+          return next;
+        });
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [lightboxOpen, galleryCount]);
+
   const handleAddToCart = async () => {
     if (!product || !selectedVariant) {
       notify.warning("Please choose an edition first.");
@@ -304,26 +347,6 @@ export default function ProductPage() {
       setActiveImageIdx(nextIdx);
     }
   };
-
-  useEffect(() => {
-    if (!lightboxOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setLightboxOpen(false);
-      } else if (e.key === "ArrowRight" && galleryImages.length > 1) {
-        scrollLightboxTo((activeImageIdx + 1) % galleryImages.length);
-      } else if (e.key === "ArrowLeft" && galleryImages.length > 1) {
-        scrollLightboxTo((activeImageIdx - 1 + galleryImages.length) % galleryImages.length);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [lightboxOpen, activeImageIdx, galleryImages.length]);
 
   const handleToggleWishlist = async () => {
     setPopping(true);
