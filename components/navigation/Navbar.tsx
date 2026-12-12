@@ -44,6 +44,7 @@ const navItems = [
   { href: "/shop", label: "Explore Haat" },
   { href: "/orders", label: "Orders" },
   { href: "/wishlist", label: "Wishlist" },
+  { href: "/about", label: "About" },
 ];
 
 export default function Navbar() {
