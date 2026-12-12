@@ -16,6 +16,9 @@ import {
   ShoppingBag,
   Star,
   Truck,
+  X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -127,7 +130,10 @@ export default function ProductPage() {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxZoomed, setLightboxZoomed] = useState(false);
   const galleryRef = useRef<HTMLDivElement | null>(null);
+  const lightboxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -265,6 +271,60 @@ export default function ProductPage() {
     }
   };
 
+  const openLightboxAt = (idx: number) => {
+    setActiveImageIdx(idx);
+    setLightboxZoomed(false);
+    setLightboxOpen(true);
+    window.requestAnimationFrame(() => {
+      const el = lightboxRef.current;
+      if (el) {
+        el.scrollTo({ left: idx * el.clientWidth, behavior: "instant" as ScrollBehavior });
+      }
+    });
+  };
+
+  const scrollLightboxTo = (idx: number) => {
+    setLightboxZoomed(false);
+    setActiveImageIdx(idx);
+    const lb = lightboxRef.current;
+    if (lb) {
+      lb.scrollTo({ left: idx * lb.clientWidth, behavior: "smooth" });
+    }
+    const gal = galleryRef.current;
+    if (gal) {
+      gal.scrollTo({ left: idx * gal.clientWidth, behavior: "smooth" });
+    }
+  };
+
+  const handleLightboxScroll = () => {
+    const el = lightboxRef.current;
+    if (!el || el.clientWidth === 0 || lightboxZoomed) return;
+    const nextIdx = Math.round(el.scrollLeft / el.clientWidth);
+    if (nextIdx !== activeImageIdx && nextIdx >= 0 && nextIdx < galleryImages.length) {
+      setActiveImageIdx(nextIdx);
+    }
+  };
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightboxOpen(false);
+      } else if (e.key === "ArrowRight" && galleryImages.length > 1) {
+        scrollLightboxTo((activeImageIdx + 1) % galleryImages.length);
+      } else if (e.key === "ArrowLeft" && galleryImages.length > 1) {
+        scrollLightboxTo((activeImageIdx - 1 + galleryImages.length) % galleryImages.length);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [lightboxOpen, activeImageIdx, galleryImages.length]);
+
   const handleToggleWishlist = async () => {
     setPopping(true);
     window.setTimeout(() => setPopping(false), 320);
@@ -310,7 +370,8 @@ export default function ProductPage() {
                   {galleryImages.map((imgUrl, idx) => (
                     <div
                       key={`${imgUrl}-${idx}`}
-                      className="h-full w-full shrink-0 snap-center"
+                      onClick={() => openLightboxAt(idx)}
+                      className="h-full w-full shrink-0 snap-center cursor-zoom-in"
                     >
                       <img
                         src={imgFailed && idx === safeImageIdx ? fallbackImage : imgUrl}
@@ -666,6 +727,120 @@ export default function ProductPage() {
           </Button>
         </div>
       </div>
+
+      {/* Fullscreen Flipkart-style Image Lightbox */}
+      {lightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${product.name} fullscreen gallery`}
+          className="fixed inset-0 z-[100] flex flex-col bg-black/95 backdrop-blur-md"
+        >
+          {/* Top bar */}
+          <div className="flex items-center justify-between px-4 py-3 text-white">
+            <span className="mh-num rounded-full bg-white/10 px-3 py-1 font-mono text-xs">
+              {safeImageIdx + 1} / {galleryImages.length}
+            </span>
+            <p className="hidden max-w-md truncate text-sm font-medium text-white/85 sm:block">
+              {product.name}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setLightboxZoomed((z) => !z)}
+                aria-label={lightboxZoomed ? "Zoom out" : "Zoom in"}
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+              >
+                {lightboxZoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(false)}
+                aria-label="Close fullscreen view"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Main swipeable stage */}
+          <div className="relative flex flex-1 items-center overflow-hidden">
+            <div
+              ref={lightboxRef}
+              onScroll={handleLightboxScroll}
+              className={`mh-rail flex h-full w-full snap-x snap-mandatory scroll-smooth ${
+                lightboxZoomed ? "overflow-auto" : "overflow-x-auto"
+              }`}
+            >
+              {galleryImages.map((imgUrl, idx) => (
+                <div
+                  key={`lb-${imgUrl}-${idx}`}
+                  onDoubleClick={() => setLightboxZoomed((z) => !z)}
+                  className="flex h-full w-full shrink-0 snap-center items-center justify-center p-3 sm:p-8"
+                >
+                  <img
+                    src={imgUrl}
+                    alt={`${product.name} fullscreen view ${idx + 1}`}
+                    onClick={() => setLightboxZoomed((z) => !z)}
+                    className={`max-h-full max-w-full select-none object-contain transition-transform duration-300 ${
+                      lightboxZoomed ? "scale-150 cursor-zoom-out sm:scale-[1.8]" : "scale-100 cursor-zoom-in"
+                    }`}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {galleryImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    scrollLightboxTo((safeImageIdx - 1 + galleryImages.length) % galleryImages.length)
+                  }
+                  aria-label="Previous image"
+                  className="absolute left-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 sm:flex"
+                >
+                  <ChevronRight className="h-5 w-5 rotate-180" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollLightboxTo((safeImageIdx + 1) % galleryImages.length)}
+                  aria-label="Next image"
+                  className="absolute right-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:bg-white/20 sm:flex"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Bottom thumbnails */}
+          {galleryImages.length > 1 && (
+            <div className="mh-rail flex justify-center gap-2 overflow-x-auto px-4 pb-5 pt-2">
+              {galleryImages.map((imgUrl, idx) => (
+                <button
+                  key={`lb-thumb-${idx}`}
+                  type="button"
+                  onClick={() => scrollLightboxTo(idx)}
+                  aria-label={`View photo ${idx + 1}`}
+                  className={`h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 transition-all ${
+                    idx === safeImageIdx
+                      ? "border-white opacity-100"
+                      : "border-transparent opacity-50 hover:opacity-85"
+                  }`}
+                >
+                  <img
+                    src={imgUrl}
+                    alt={`Thumbnail ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </main>
   );
 }
