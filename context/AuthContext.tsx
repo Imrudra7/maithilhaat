@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { authService } from '@/lib/services/auth-service';
+import { cartService } from '@/lib/services/cart-service';
 import { LoginResponse } from '@/types/auth';
 
 interface AuthContextType {
@@ -29,12 +30,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
                 const userData = await authService.getCurrentUser();
 
                 if (userData) {
+                    cartService.setAuthenticated(true);
                     setUser(userData);
                     setIsLoggedIn(true);
                     setUserRoles(userData.roles || []);
+                    void cartService.syncGuestCartToServer();
+                } else {
+                    cartService.setAuthenticated(false);
                 }
             } catch (err) {
                 // Agar token expired hai ya cookie nahi hai
+                cartService.setAuthenticated(false);
                 setIsLoggedIn(false);
                 setUser(null);
                 setUserRoles([]);
@@ -48,9 +54,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // 2. Login function: Jab login success ho jaye
     const login = (userData: any) => {
+        cartService.setAuthenticated(true);
         setUser(userData);
         setIsLoggedIn(true);
         setUserRoles(userData.roles || []);
+        void cartService.syncGuestCartToServer();
     };
 
     const logout = async () => {
@@ -61,6 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             console.error("Logout API failed, but clearing local state anyway", err);
         } finally {
             // 🧹 State saaf karo chahe API fail ho ya pass
+            cartService.setAuthenticated(false);
             setUser(null);
             setIsLoggedIn(false);
             setUserRoles([]);

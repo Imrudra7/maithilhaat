@@ -65,7 +65,7 @@ export default function Navbar() {
 
       if (!isLoggedIn) {
         if (active) {
-          setCartCount(0);
+          setCartCount(cartService.getGuestCartCount());
           setCartReady(true);
         }
         return;

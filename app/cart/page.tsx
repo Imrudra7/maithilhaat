@@ -103,11 +103,6 @@ export default function CartPage() {
   useEffect(() => {
     if (authLoading) return;
 
-    if (!isLoggedIn) {
-      router.replace("/login?reason=cart&redirect=/cart");
-      return;
-    }
-
     const fetchCart = async () => {
       try {
         const data = await cartService.getCart();
@@ -121,7 +116,7 @@ export default function CartPage() {
     };
 
     fetchCart();
-  }, [authLoading, isLoggedIn, router]);
+  }, [authLoading, isLoggedIn]);
 
   const setItemPending = (cartItemId: string, pending: boolean) => {
     setPendingItemIds((prev) => ({ ...prev, [cartItemId]: pending }));
@@ -463,8 +458,8 @@ export default function CartPage() {
 
               {items.length > 0 ? (
                 <Button asChild size="lg" className="mt-6 h-12 w-full rounded-xl">
-                  <Link href="/checkout">
-                    Proceed to Checkout
+                  <Link href={isLoggedIn ? "/checkout" : "/login?reason=checkout&redirect=/checkout"}>
+                    {isLoggedIn ? "Proceed to Checkout" : "Login to Checkout"}
                     <ChevronRight className="h-4 w-4" />
                   </Link>
                 </Button>

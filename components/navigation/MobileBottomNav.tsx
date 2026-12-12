@@ -17,7 +17,7 @@ export default function MobileBottomNav() {
   useEffect(() => {
     if (authLoading) return;
     if (!isLoggedIn) {
-      setCartCount(0);
+      setCartCount(cartService.getGuestCartCount());
       return;
     }
 
