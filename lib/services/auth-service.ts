@@ -33,5 +33,28 @@ export const authService = {
   getCurrentUser: async (): Promise<any> => {
     const response = await apiClient.get('/auth/me');
     return response.data;
+  },
+
+  forgotPassword: async (email: string): Promise<{ status: string; message: string }> => {
+    const response = await apiClient.post('/auth/forgot-password', { email });
+    return response.data;
+  },
+
+  validateResetToken: async (token: string): Promise<{ valid: boolean }> => {
+    const response = await apiClient.get('/auth/reset-password/validate', {
+      params: { token },
+    });
+    return response.data;
+  },
+
+  resetPassword: async (
+    token: string,
+    newPassword: string
+  ): Promise<{ status: string; message: string }> => {
+    const response = await apiClient.post('/auth/reset-password', {
+      token,
+      newPassword,
+    });
+    return response.data;
   }
 };
