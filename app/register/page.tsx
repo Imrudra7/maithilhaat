@@ -20,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { authService } from "@/lib/services/auth-service";
+import { PRIVACY_POLICY_SECTIONS, TERMS_SECTIONS } from "@/lib/legal/content";
 import {
   Eye,
   EyeOff,
@@ -339,52 +340,14 @@ export default function RegisterPage() {
 
             {/* Body */}
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 text-xs leading-6 text-zinc-400 sm:px-6 sm:text-sm">
-              {legalModal === "terms" ? (
-                <>
-                  <p>
-                    <strong className="text-foreground">1. Authentic Handmade Craft:</strong> Every Madhubani painting,
-                    Sikki weave, and textile on MaithilHaat is individually handcrafted by Darbhanga &amp; Madhubani
-                    artisans. Subtle variations in brushwork or natural pigment are hallmarks of genuine handwork.
-                  </p>
-                  <p>
-                    <strong className="text-foreground">2. Pricing &amp; Payments:</strong> All prices are in INR.
-                    Online payments are processed securely via Razorpay/UPI, and promo codes are subject to minimum
-                    order and per-user limits.
-                  </p>
-                  <p>
-                    <strong className="text-foreground">3. Shipping, Cancellations &amp; Returns:</strong> Orders ship
-                    from Darbhanga in protective archival packaging (4–8 business days). You can cancel before
-                    shipment; damaged-in-transit items are eligible for free replacement or full refund within 48 hours
-                    of delivery.
-                  </p>
-                  <p>
-                    <strong className="text-foreground">4. Intellectual Property &amp; Jurisdiction:</strong> Artwork
-                    designs remain the IP of partner artisans &amp; MaithilHaat. Governed by the laws of India
-                    (Darbhanga, Bihar jurisdiction).
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p>
-                    <strong className="text-foreground">1. Data We Collect:</strong> We collect your name, email,
-                    optional phone/addresses, and order history to fulfill deliveries and sync your cart &amp; wishlist.
-                  </p>
-                  <p>
-                    <strong className="text-foreground">2. Payment Security:</strong> All payments run through PCI-DSS
-                    compliant Razorpay &amp; UPI gateways. We never store card numbers, CVV, or UPI PINs.
-                  </p>
-                  <p>
-                    <strong className="text-foreground">3. Google Sign-In &amp; Sharing:</strong> Google OAuth only
-                    reads your basic name &amp; verified email. We never sell your data; delivery info is shared only
-                    with courier partners to ship your order.
-                  </p>
-                  <p>
-                    <strong className="text-foreground">4. Your Rights:</strong> You can update your profile anytime or
-                    request full account deletion by emailing{" "}
-                    <span className="font-mono text-indigo-500 dark:text-indigo-400">support@maithilart.in</span>.
-                  </p>
-                </>
-              )}
+              {(legalModal === "terms" ? TERMS_SECTIONS : PRIVACY_POLICY_SECTIONS).map((sec) => (
+                <div key={sec.title} className="space-y-1.5">
+                  <p className="font-semibold text-foreground">{sec.title}</p>
+                  {sec.body.map((p, idx) => (
+                    <p key={idx}>{p}</p>
+                  ))}
+                </div>
+              ))}
             </div>
 
             {/* Footer */}
