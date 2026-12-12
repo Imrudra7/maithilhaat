@@ -499,57 +499,6 @@ export default function ProductPage() {
                 )}
               </details>
 
-              {/* Collector Reviews */}
-              <details className="group rounded-xl border border-white/[0.08] bg-zinc-950/60 p-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
-                  <div>
-                    <span className="block text-sm font-semibold text-white">
-                      Collector Feedback ({mockReviewSummary.reviewsCount})
-                    </span>
-                    <span className="text-xs text-zinc-500">
-                      {mockReviewSummary.averageRating} ★ · {mockReviewSummary.verdict}
-                    </span>
-                  </div>
-                  <ChevronDown className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180" />
-                </summary>
-                <div className="mt-4 space-y-4 border-t border-white/[0.06] pt-4">
-                  <div className="flex flex-wrap gap-2">
-                    {mockReviewSummary.ratingBreakdown.map((item) => (
-                      <span
-                        key={item.label}
-                        className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300"
-                      >
-                        {item.label} · {item.rating} ★
-                      </span>
-                    ))}
-                  </div>
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {mockReviews.map((review) => (
-                      <article
-                        key={review.id}
-                        className="rounded-xl border border-white/[0.06] bg-zinc-900/70 p-3.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-300">
-                            {review.rating} ★
-                          </span>
-                          <span className="text-[11px] text-zinc-500">{review.age}</span>
-                        </div>
-                        <h3 className="mt-2 text-xs font-semibold text-white">
-                          {review.title}
-                        </h3>
-                        <p className="mt-1 text-xs leading-5 text-zinc-400">
-                          {review.comment}
-                        </p>
-                        <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                          {review.reviewer}
-                        </p>
-                      </article>
-                    ))}
-                  </div>
-                </div>
-              </details>
-
               <div className="flex items-start gap-3 rounded-xl border border-indigo-500/20 bg-indigo-500/10 p-3.5 text-xs text-indigo-200">
                 <Palette className="mt-0.5 h-4 w-4 shrink-0 text-indigo-300" />
                 <span>
