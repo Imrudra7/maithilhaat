@@ -27,6 +27,7 @@ import { ProductResponse, ProductVariantResponse } from "@/types/product";
 import { notify } from "@/lib/notify";
 import { cartService } from "@/lib/services/cart-service";
 import { useWishlist } from "@/context/WishlistContext";
+import { ProductReviewsSection } from "@/components/product/ProductReviewsSection";
 import ProductCard from "@/components/cards/ProductCard";
 import {
   Sheet,
@@ -558,6 +559,12 @@ export default function ProductPage() {
             </div>
           </div>
         </section>
+
+        <ProductReviewsSection
+          productId={product.id}
+          productSlug={product.slug}
+          productName={product.name}
+        />
 
         {relatedProducts.length > 0 && (
           <ProductRail

@@ -67,6 +67,7 @@ export function WishlistProvider({ children }: { children: React.ReactNode }) {
       setIsLoading(true);
 
       if (!isLoggedIn) {
+        syncedGuestRef.current = false;
         if (active) {
           setItems(readGuestWishlist());
           setIsLoading(false);
