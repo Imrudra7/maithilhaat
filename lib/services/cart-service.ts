@@ -410,5 +410,32 @@ export const cartService = {
         emitCartUpdated(response.data.data, 'clear');
 
         return response.data.data;
+    },
+
+    validateCoupon: async (
+        code: string,
+        orderAmount: number
+    ): Promise<{
+        valid: boolean;
+        code: string;
+        discountType: string;
+        discountAmount: number;
+        finalAmount: number;
+        message: string;
+    }> => {
+        const response = await apiClient.post<
+            MaithilResponse<{
+                valid: boolean;
+                code: string;
+                discountType: string;
+                discountAmount: number;
+                finalAmount: number;
+                message: string;
+            }>
+        >(`${cartUrl}/coupons/validate`, {
+            code: code.trim().toUpperCase(),
+            orderAmount,
+        });
+        return response.data.data;
     }
 };

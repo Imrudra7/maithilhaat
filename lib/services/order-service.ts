@@ -11,6 +11,7 @@ export interface PlaceOrderRequest {
     country: string;
     postalCode: string;
     pendingOrderId?: string;
+    couponCode?: string;
 }
 
 export interface OrderAddressResponse {
@@ -24,6 +25,7 @@ export interface OrderAddressResponse {
     country: string;
     postalCode: string;
     pendingOrderId?: string;
+    couponCode?: string;
 }
 
 export interface OrderItemResponse {
@@ -69,6 +71,10 @@ export interface OrderResponse {
     platformFee: number;
 
     toPay: number;
+
+    couponCode?: string;
+
+    couponDiscount?: number;
 
     createdAt: string;
 
