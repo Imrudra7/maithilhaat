@@ -24,6 +24,7 @@ export interface ProductResponse {
   type: ProductType;
   attributes: Record<string, ProductAttributeValue>;
   imageUrl: string;
+  imageUrls?: string[];
   active?: boolean;
   isActive: boolean;
   createdAt: string;

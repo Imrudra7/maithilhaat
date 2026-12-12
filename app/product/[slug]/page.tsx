@@ -126,6 +126,7 @@ export default function ProductPage() {
   const [popping, setPopping] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -133,6 +134,8 @@ export default function ProductPage() {
         setIsLoading(true);
         const data = await productService.getProductBySlug(slug as string);
         setProduct(data);
+        setActiveImageIdx(0);
+        setImgFailed(false);
         if (data.variants && data.variants.length > 0) {
           setSelectedVariant(
             data.variants.find((variant) => variant.isActive) ?? data.variants[0]
@@ -234,7 +237,14 @@ export default function ProductPage() {
     { label: "Artisan / Origin", value: String(artist) },
   ];
 
-  const mainImage = imgFailed ? fallbackImage : product.imageUrl || fallbackImage;
+  const galleryImages =
+    product.imageUrls && product.imageUrls.length > 0
+      ? product.imageUrls
+      : product.imageUrl
+      ? [product.imageUrl]
+      : [fallbackImage];
+  const safeImageIdx = Math.min(activeImageIdx, galleryImages.length - 1);
+  const mainImage = imgFailed ? fallbackImage : galleryImages[safeImageIdx] || fallbackImage;
 
   const handleToggleWishlist = async () => {
     setPopping(true);
@@ -274,8 +284,9 @@ export default function ProductPage() {
               <div className="relative aspect-square overflow-hidden rounded-xl bg-zinc-900">
                 {!imgLoaded && <div className="mh-skeleton absolute inset-0" />}
                 <img
+                  key={mainImage}
                   src={mainImage}
-                  alt={product.name}
+                  alt={`${product.name} — view ${safeImageIdx + 1}`}
                   onLoad={() => setImgLoaded(true)}
                   onError={() => {
                     setImgFailed(true);
@@ -285,7 +296,66 @@ export default function ProductPage() {
                     imgLoaded ? "opacity-100" : "opacity-0"
                   }`}
                 />
+                {galleryImages.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImgFailed(false);
+                        setActiveImageIdx((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+                      }}
+                      aria-label="Previous image"
+                      className="mh-press absolute left-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:bg-black/75"
+                    >
+                      <ChevronRight className="h-4 w-4 rotate-180" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setImgFailed(false);
+                        setActiveImageIdx((prev) => (prev + 1) % galleryImages.length);
+                      }}
+                      aria-label="Next image"
+                      className="mh-press absolute right-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:bg-black/75"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                    <span className="mh-num absolute bottom-2.5 right-2.5 rounded-full bg-black/60 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-md">
+                      {safeImageIdx + 1} / {galleryImages.length}
+                    </span>
+                  </>
+                )}
               </div>
+
+              {galleryImages.length > 1 && (
+                <div className="mh-rail mt-2.5 flex gap-2 overflow-x-auto pb-1">
+                  {galleryImages.map((imgUrl, idx) => {
+                    const active = idx === safeImageIdx;
+                    return (
+                      <button
+                        key={`${imgUrl}-${idx}`}
+                        type="button"
+                        onClick={() => {
+                          setImgFailed(false);
+                          setActiveImageIdx(idx);
+                        }}
+                        aria-label={`View photo ${idx + 1}`}
+                        className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition-all sm:h-[72px] sm:w-[72px] ${
+                          active
+                            ? "border-indigo-500 ring-2 ring-indigo-500/25"
+                            : "border-transparent opacity-65 hover:opacity-100"
+                        }`}
+                      >
+                        <img
+                          src={imgUrl}
+                          alt={`${product.name} thumbnail ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-zinc-400 sm:mt-3 sm:text-xs">
                 <span className="rounded-md border border-foreground/[0.08] bg-zinc-900/80 px-2.5 py-1">
