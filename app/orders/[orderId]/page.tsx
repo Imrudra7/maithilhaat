@@ -29,7 +29,12 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/context/AuthContext";
 import { notify } from "@/lib/notify";
-import { orderService, OrderResponse } from "@/lib/services/order-service";
+import {
+  DEFAULT_ORDER_STAGES,
+  orderService,
+  OrderResponse,
+  OrderStageDefinition,
+} from "@/lib/services/order-service";
 import { cartService } from "@/lib/services/cart-service";
 import { paymentService } from "@/lib/services/payment-service";
 import { openRazorpay } from "@/lib/payment/razorpay";
@@ -37,13 +42,15 @@ import { printOrderInvoice } from "@/lib/invoice/printOrderInvoice";
 
 const fallbackImage = "/images/maithil-art-gallery-hero.png";
 
-const journeySteps = [
-  { key: "PLACED", label: "Order Placed", Icon: ShoppingBag },
-  { key: "PAID", label: "Verified Pay", Icon: CreditCard },
-  { key: "PACKED", label: "Studio Packed", Icon: Package },
-  { key: "SHIPPED", label: "In Transit", Icon: Truck },
-  { key: "DELIVERED", label: "Delivered", Icon: PackageCheck },
-];
+const stageIconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  ORDER_PAYMENT_PENDING: ShoppingBag,
+  ORDER_CONFIRMED: CreditCard,
+  ORDER_PROCESSING: Clock,
+  ORDER_PACKED: Package,
+  ORDER_SHIPPED: Truck,
+  ORDER_OUT_FOR_DELIVERY: Truck,
+  ORDER_DELIVERED: PackageCheck,
+};
 
 const supportCards = [
   {
@@ -81,65 +88,81 @@ function formatDate(dateStr: string) {
   }
 }
 
-function getOrderStatusInfo(status: string) {
-  const s = (status || "").toUpperCase().replace(/^ORDER_/, "");
+function getOrderStatusInfo(
+  status: string,
+  stages: OrderStageDefinition[],
+  aliases: Record<string, string>,
+  journeyStages: OrderStageDefinition[]
+) {
+  const up = (status || "").trim().toUpperCase();
+  const canonical = aliases[up] || up;
+  const matched = stages.find((st) => st.code === canonical);
+  const s = canonical.replace(/^ORDER_/, "");
+
+  const journeyIndex = matched?.failure
+    ? -1
+    : Math.max(
+        0,
+        journeyStages.findIndex((st) => st.code === canonical)
+      );
+
   if (s === "DELIVERED") {
     return {
-      label: "Delivered",
-      headline: "Delivered to your doorstep",
-      copy: "Your handcrafted Mithila collection has arrived safely.",
+      label: matched?.label || "Delivered",
+      headline: matched?.headline || "Delivered to your doorstep",
+      copy: matched?.copy || "Your handcrafted Mithila collection has arrived safely.",
       badge: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
       Icon: CheckCircle2,
-      journeyIndex: 4,
+      journeyIndex: journeyStages.length - 1,
     };
   }
   if (s === "SHIPPED" || s === "OUT_FOR_DELIVERY") {
     return {
-      label: s === "SHIPPED" ? "In Transit" : "Out for Delivery",
-      headline: "On its way to you",
-      copy: "Your parcel has left the Mithila hub and is traveling with our carrier.",
+      label: matched?.label || (s === "SHIPPED" ? "In Transit" : "Out for Delivery"),
+      headline: matched?.headline || "On its way to you",
+      copy: matched?.copy || "Your parcel has left the Mithila hub and is traveling with our carrier.",
       badge: "border-sky-500/30 bg-sky-500/15 text-sky-300",
       Icon: Truck,
-      journeyIndex: 3,
+      journeyIndex,
     };
   }
   if (s === "PACKED" || s === "PROCESSING") {
     return {
-      label: "Packing",
-      headline: "Being packed at the studio",
-      copy: "Artisans are carefully wrapping and sealing your pieces for dispatch.",
+      label: matched?.label || "Packing",
+      headline: matched?.headline || "Being packed at the studio",
+      copy: matched?.copy || "Artisans are carefully wrapping and sealing your pieces for dispatch.",
       badge: "border-indigo-500/30 bg-indigo-500/15 text-indigo-300",
       Icon: Package,
-      journeyIndex: 2,
+      journeyIndex,
     };
   }
   if (s === "CONFIRMED" || s === "PAID") {
     return {
-      label: "Confirmed",
-      headline: "Order & payment confirmed",
-      copy: "Your order is confirmed and queued for protective studio packaging.",
+      label: matched?.label || "Confirmed",
+      headline: matched?.headline || "Order & payment confirmed",
+      copy: matched?.copy || "Your order is confirmed and queued for protective studio packaging.",
       badge: "border-indigo-500/30 bg-indigo-500/15 text-indigo-300",
       Icon: CheckCircle2,
-      journeyIndex: 1,
+      journeyIndex,
     };
   }
-  if (s === "CANCELLED" || s === "FAILED" || s === "PAYMENT_FAILED" || s === "EXPIRED") {
+  if (matched?.failure || s === "CANCELLED" || s === "FAILED" || s === "PAYMENT_FAILED" || s === "EXPIRED") {
     return {
-      label: s.replaceAll("_", " "),
-      headline: "Order did not complete",
-      copy: "This order was cancelled or payment could not be verified.",
+      label: matched?.label || s.replaceAll("_", " "),
+      headline: matched?.headline || "Order did not complete",
+      copy: matched?.copy || "This order was cancelled or payment could not be verified.",
       badge: "border-red-500/30 bg-red-500/15 text-red-300",
       Icon: XCircle,
       journeyIndex: -1,
     };
   }
   return {
-    label: s.replaceAll("_", " ") || "Pending",
-    headline: "Awaiting payment confirmation",
-    copy: "Your order reservation is ready; complete payment verification to dispatch.",
+    label: matched?.label || s.replaceAll("_", " ") || "Pending",
+    headline: matched?.headline || "Awaiting payment confirmation",
+    copy: matched?.copy || "Your order reservation is ready; complete payment verification to dispatch.",
     badge: "border-amber-500/30 bg-amber-500/15 text-amber-300",
     Icon: Clock,
-    journeyIndex: 0,
+    journeyIndex,
   };
 }
 
@@ -164,6 +187,8 @@ export default function OrderDetailsPage() {
   const { isLoggedIn, isLoading: authLoading } = useAuth();
 
   const [order, setOrder] = useState<OrderResponse | null>(null);
+  const [stages, setStages] = useState<OrderStageDefinition[]>(DEFAULT_ORDER_STAGES);
+  const [stageAliases, setStageAliases] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
 
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -188,8 +213,13 @@ export default function OrderDetailsPage() {
     const fetchOrder = async () => {
       try {
         setLoading(true);
-        const data = await orderService.getOrder(String(orderId));
+        const [data, stageMeta] = await Promise.all([
+          orderService.getOrder(String(orderId)),
+          orderService.getOrderStages(),
+        ]);
         setOrder(data);
+        if (stageMeta?.stages?.length) setStages(stageMeta.stages);
+        if (stageMeta?.aliases) setStageAliases(stageMeta.aliases);
         setAddrFullName(data.address.fullName ?? "");
         setAddrPhone(data.address.phoneNumber ?? "");
         setAddrLine1(data.address.addressLine1 ?? "");
@@ -206,9 +236,14 @@ export default function OrderDetailsPage() {
     if (orderId) fetchOrder();
   }, [authLoading, isLoggedIn, orderId, router]);
 
+  const journeyStages = useMemo(
+    () => stages.filter((s) => s.journeyVisible),
+    [stages]
+  );
+
   const summary = useMemo(() => {
     if (!order) return null;
-    const statusMeta = getOrderStatusInfo(order.status);
+    const statusMeta = getOrderStatusInfo(order.status, stages, stageAliases, journeyStages);
     const totalPieces = order.items.reduce((sum, item) => sum + item.quantity, 0);
     const subtotal = Number(order.itemTotalAmount ?? 0);
     const discounted = Number(order.discountedItemTotalAmount ?? subtotal);
@@ -224,7 +259,7 @@ export default function OrderDetailsPage() {
       !["PAYMENT_SUCCESS", "COD_PENDING", "COD_CONFIRMED"].includes(normalizedPaymentStatus);
 
     return { statusMeta, totalPieces, subtotal, savings, updatedDate, canModifyOrder, canRetryPayment };
-  }, [order]);
+  }, [journeyStages, order, stageAliases, stages]);
 
   const handleRetryPayment = async (gateway: "RAZORPAY" | "UPI") => {
     if (!order || isRetryingPayment) return;
@@ -543,16 +578,16 @@ export default function OrderDetailsPage() {
             </p>
           </div>
 
-          <div className="grid gap-2.5 md:grid-cols-5 md:gap-3">
-            {journeySteps.map((step, index) => {
+          <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 md:gap-3">
+            {journeyStages.map((step, index) => {
               const isDone = activeJourneyIndex >= index;
               const isCurrent = activeJourneyIndex === index;
               const isBlocked = activeJourneyIndex < 0;
-              const StepIcon = step.Icon;
+              const StepIcon = stageIconMap[step.code] || Package;
 
               return (
                 <div
-                  key={step.key}
+                  key={step.code}
                   className={`rounded-xl border p-3 transition-all sm:p-3.5 ${
                     isCurrent && !isBlocked
                       ? "border-emerald-600/45 bg-emerald-500/12 text-emerald-950 ring-1 ring-emerald-500/20 dark:border-emerald-400/45 dark:bg-emerald-500/15 dark:text-emerald-50"
@@ -574,7 +609,7 @@ export default function OrderDetailsPage() {
                       <StepIcon className="h-4 w-4" />
                     </div>
                     <div className="md:mt-3">
-                      <p className="text-xs font-semibold">{step.label}</p>
+                      <p className="text-xs font-semibold">{step.journeyLabel || step.label}</p>
                       <p
                         className={`mt-0.5 font-mono text-[10px] font-medium uppercase tracking-wider ${
                           isCurrent && !isBlocked
