@@ -127,6 +127,7 @@ export default function ProductPage() {
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const galleryRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -246,6 +247,24 @@ export default function ProductPage() {
   const safeImageIdx = Math.min(activeImageIdx, galleryImages.length - 1);
   const mainImage = imgFailed ? fallbackImage : galleryImages[safeImageIdx] || fallbackImage;
 
+  const scrollToImage = (idx: number) => {
+    setImgFailed(false);
+    setActiveImageIdx(idx);
+    const el = galleryRef.current;
+    if (el) {
+      el.scrollTo({ left: idx * el.clientWidth, behavior: "smooth" });
+    }
+  };
+
+  const handleGalleryScroll = () => {
+    const el = galleryRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const nextIdx = Math.round(el.scrollLeft / el.clientWidth);
+    if (nextIdx !== activeImageIdx && nextIdx >= 0 && nextIdx < galleryImages.length) {
+      setActiveImageIdx(nextIdx);
+    }
+  };
+
   const handleToggleWishlist = async () => {
     setPopping(true);
     window.setTimeout(() => setPopping(false), 320);
@@ -283,43 +302,64 @@ export default function ProductPage() {
               <div className="mh-accent-line absolute inset-x-0 top-0 h-px" />
               <div className="relative aspect-square overflow-hidden rounded-xl bg-zinc-900">
                 {!imgLoaded && <div className="mh-skeleton absolute inset-0" />}
-                <img
-                  key={mainImage}
-                  src={mainImage}
-                  alt={`${product.name} — view ${safeImageIdx + 1}`}
-                  onLoad={() => setImgLoaded(true)}
-                  onError={() => {
-                    setImgFailed(true);
-                    setImgLoaded(true);
-                  }}
-                  className={`h-full w-full object-cover transition-opacity duration-300 ${
-                    imgLoaded ? "opacity-100" : "opacity-0"
-                  }`}
-                />
+                <div
+                  ref={galleryRef}
+                  onScroll={handleGalleryScroll}
+                  className="mh-rail flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
+                >
+                  {galleryImages.map((imgUrl, idx) => (
+                    <div
+                      key={`${imgUrl}-${idx}`}
+                      className="h-full w-full shrink-0 snap-center"
+                    >
+                      <img
+                        src={imgFailed && idx === safeImageIdx ? fallbackImage : imgUrl}
+                        alt={`${product.name} — view ${idx + 1}`}
+                        onLoad={() => setImgLoaded(true)}
+                        onError={() => {
+                          setImgFailed(true);
+                          setImgLoaded(true);
+                        }}
+                        className={`h-full w-full object-cover transition-opacity duration-300 ${
+                          imgLoaded ? "opacity-100" : "opacity-0"
+                        }`}
+                      />
+                    </div>
+                  ))}
+                </div>
                 {galleryImages.length > 1 && (
                   <>
                     <button
                       type="button"
-                      onClick={() => {
-                        setImgFailed(false);
-                        setActiveImageIdx((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
-                      }}
+                      onClick={() =>
+                        scrollToImage((safeImageIdx - 1 + galleryImages.length) % galleryImages.length)
+                      }
                       aria-label="Previous image"
-                      className="mh-press absolute left-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:bg-black/75"
+                      className="mh-press absolute left-2.5 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:bg-black/75 sm:flex"
                     >
                       <ChevronRight className="h-4 w-4 rotate-180" />
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setImgFailed(false);
-                        setActiveImageIdx((prev) => (prev + 1) % galleryImages.length);
-                      }}
+                      onClick={() => scrollToImage((safeImageIdx + 1) % galleryImages.length)}
                       aria-label="Next image"
-                      className="mh-press absolute right-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:bg-black/75"
+                      className="mh-press absolute right-2.5 top-1/2 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:bg-black/75 sm:flex"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
+                    <div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 backdrop-blur-md sm:hidden">
+                      {galleryImages.map((_, idx) => (
+                        <button
+                          key={`dot-${idx}`}
+                          type="button"
+                          onClick={() => scrollToImage(idx)}
+                          aria-label={`Go to photo ${idx + 1}`}
+                          className={`h-1.5 rounded-full transition-all ${
+                            idx === safeImageIdx ? "w-4 bg-white" : "w-1.5 bg-white/45"
+                          }`}
+                        />
+                      ))}
+                    </div>
                     <span className="mh-num absolute bottom-2.5 right-2.5 rounded-full bg-black/60 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white backdrop-blur-md">
                       {safeImageIdx + 1} / {galleryImages.length}
                     </span>
@@ -335,10 +375,7 @@ export default function ProductPage() {
                       <button
                         key={`${imgUrl}-${idx}`}
                         type="button"
-                        onClick={() => {
-                          setImgFailed(false);
-                          setActiveImageIdx(idx);
-                        }}
+                        onClick={() => scrollToImage(idx)}
                         aria-label={`View photo ${idx + 1}`}
                         className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition-all sm:h-[72px] sm:w-[72px] ${
                           active
