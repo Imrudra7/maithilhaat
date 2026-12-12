@@ -553,29 +553,37 @@ export default function OrderDetailsPage() {
               return (
                 <div
                   key={step.key}
-                  className={`rounded-xl border p-3 transition-colors sm:p-3.5 ${
+                  className={`rounded-xl border p-3 transition-all sm:p-3.5 ${
                     isCurrent && !isBlocked
-                      ? "border-emerald-500/40 bg-emerald-500/12 text-emerald-200"
+                      ? "border-emerald-600/45 bg-emerald-500/12 text-emerald-950 ring-1 ring-emerald-500/20 dark:border-emerald-400/45 dark:bg-emerald-500/15 dark:text-emerald-50"
                       : isDone && !isBlocked
-                      ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-200"
-                      : "border-foreground/[0.06] bg-zinc-950/60 text-zinc-500"
+                      ? "border-indigo-600/35 bg-indigo-500/10 text-indigo-950 dark:border-indigo-400/35 dark:bg-indigo-500/12 dark:text-indigo-50"
+                      : "border-foreground/[0.08] bg-card/60 text-zinc-500 dark:bg-zinc-950/60 dark:text-zinc-400"
                   }`}
                 >
                   <div className="flex items-center gap-3 md:block">
                     <div
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${
                         isCurrent && !isBlocked
-                          ? "border-emerald-500/30 bg-emerald-500/20 text-emerald-300"
+                          ? "border-emerald-600/35 bg-emerald-600 text-white shadow-sm dark:border-emerald-400/35 dark:bg-emerald-500/25 dark:text-emerald-200"
                           : isDone && !isBlocked
-                          ? "border-indigo-500/30 bg-indigo-500/20 text-indigo-300"
-                          : "border-foreground/[0.06] bg-zinc-900 text-zinc-500"
+                          ? "border-indigo-600/30 bg-indigo-600 text-white shadow-sm dark:border-indigo-400/30 dark:bg-indigo-500/25 dark:text-indigo-200"
+                          : "border-foreground/[0.08] bg-zinc-900/80 text-zinc-500"
                       }`}
                     >
                       <StepIcon className="h-4 w-4" />
                     </div>
                     <div className="md:mt-3">
                       <p className="text-xs font-semibold">{step.label}</p>
-                      <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider opacity-70">
+                      <p
+                        className={`mt-0.5 font-mono text-[10px] font-medium uppercase tracking-wider ${
+                          isCurrent && !isBlocked
+                            ? "text-emerald-700 dark:text-emerald-300"
+                            : isDone && !isBlocked
+                            ? "text-indigo-700 dark:text-indigo-300"
+                            : "text-zinc-500"
+                        }`}
+                      >
                         {isDone && !isBlocked ? "Completed" : "Pending"}
                       </p>
                     </div>
