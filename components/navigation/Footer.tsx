@@ -5,6 +5,7 @@ const shopLinks = [
   { href: "/shop", label: "All Artworks" },
   { href: "/wishlist", label: "Saved Wishlist" },
   { href: "/cart", label: "Shopping Bag" },
+  { href: "/about", label: "About MaithilHaat" },
 ];
 
 const accountLinks = [
@@ -86,7 +87,7 @@ export default function Footer() {
             <div className="rounded-xl border border-foreground/[0.08] bg-zinc-900/50 p-4 text-xs leading-6">
               <p className="font-medium text-zinc-200">Darbhanga &amp; Madhubani Hub</p>
               <p className="text-zinc-400">Bihar, India — 846004</p>
-              <p className="mt-2 font-mono text-indigo-300">support@maithilhaat.in</p>
+              <p className="mt-2 font-mono text-indigo-500 dark:text-indigo-300">support@maithilart.in</p>
               <Link
                 href="/shop"
                 className="mt-3 inline-flex items-center gap-1 font-medium text-foreground hover:text-indigo-300"
@@ -99,7 +100,18 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-foreground/[0.06] pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} MaithilHaat. Crafted for Bihar&apos;s finest folk art.</p>
-          <p className="font-mono text-[11px]">UPI · Razorpay · Cash on Delivery</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/about" className="transition-colors hover:text-foreground">
+              About
+            </Link>
+            <Link href="/privacy-policy" className="transition-colors hover:text-foreground">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="transition-colors hover:text-foreground">
+              Terms &amp; Conditions
+            </Link>
+            <span className="hidden font-mono text-[11px] sm:inline">· UPI · Razorpay · COD</span>
+          </div>
         </div>
       </div>
     </footer>
