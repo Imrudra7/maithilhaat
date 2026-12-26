@@ -104,6 +104,15 @@ export default function Footer() {
             <Link href="/about" className="transition-colors hover:text-foreground">
               About
             </Link>
+            <Link href="/contact" className="transition-colors hover:text-foreground">
+              Contact
+            </Link>
+            <Link href="/shipping-policy" className="transition-colors hover:text-foreground">
+              Shipping Policy
+            </Link>
+            <Link href="/refund-policy" className="transition-colors hover:text-foreground">
+              Refund Policy
+            </Link>
             <Link href="/privacy-policy" className="transition-colors hover:text-foreground">
               Privacy Policy
             </Link>
