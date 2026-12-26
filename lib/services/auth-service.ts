@@ -30,7 +30,7 @@ export const authService = {
     await apiClient.post('/auth/refresh', {});
   },
 
-  getCurrentUser: async (): Promise<any> => {
+  getCurrentUser: async (): Promise<{ id?: string; email?: string; fullName?: string; name?: string; roles?: string[]; [key: string]: unknown }> => {
     const response = await apiClient.get('/auth/me');
     return response.data;
   },

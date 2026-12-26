@@ -7,7 +7,7 @@ export interface UserProfileRequest {
 }
 
 export interface UserProfileResponse {
-  stats: any;
+  stats: Record<string, unknown>;
   bio: string;
   id: string;
   fullName: string;

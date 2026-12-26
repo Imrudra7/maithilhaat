@@ -5,19 +5,28 @@ import { authService } from '@/lib/services/auth-service';
 import { cartService } from '@/lib/services/cart-service';
 import { LoginResponse } from '@/types/auth';
 
+export interface AuthUser {
+    id?: string;
+    email?: string;
+    fullName?: string;
+    name?: string;
+    roles?: string[];
+    [key: string]: unknown;
+}
+
 interface AuthContextType {
-    user: any | null;       // 🔥 Poora user object (name, email, etc.)
+    user: AuthUser | null;       // 🔥 Poora user object (name, email, etc.)
     isLoggedIn: boolean;
     userRoles: string[];
     isLoading: boolean;
-    login: (data: any) => void;
+    login: (data: AuthUser | LoginResponse) => void;
     logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-    const [user, setUser] = useState<any>(null);
+    const [user, setUser] = useState<AuthUser | null>(null);
     const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [userRoles, setUserRoles] = useState<string[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -53,9 +62,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, []);
 
     // 2. Login function: Jab login success ho jaye
-    const login = (userData: any) => {
+    const login = (userData: AuthUser | LoginResponse) => {
         cartService.setAuthenticated(true);
-        setUser(userData);
+        setUser(userData as AuthUser);
         setIsLoggedIn(true);
         setUserRoles(userData.roles || []);
         void cartService.syncGuestCartToServer();
