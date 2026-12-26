@@ -139,7 +139,12 @@ class OrderService {
     ): Promise<OrderResponse> {
 
         const response = await apiClient.delete(
-            `/order/api/${orderId}`
+            `/order/api/${orderId}`,
+            {
+                headers: {
+                    "Idempotency-Key": crypto.randomUUID()
+                }
+            }
         );
 
         return response.data.data;

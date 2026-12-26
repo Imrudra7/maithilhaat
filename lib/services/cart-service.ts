@@ -237,6 +237,10 @@ export const cartService = {
                         productId: entry.productId,
                         variantId: entry.variantId,
                         quantity: entry.quantity,
+                    }, {
+                        headers: {
+                            'Idempotency-Key': crypto.randomUUID(),
+                        },
                     });
                     syncedCount++;
                 } catch {
@@ -301,7 +305,12 @@ export const cartService = {
             const response =
                 await apiClient.post<MaithilResponse<CartResponse>>(
                     cartUrl,
-                    requestBody
+                    requestBody,
+                    {
+                        headers: {
+                            'Idempotency-Key': crypto.randomUUID(),
+                        },
+                    }
                 );
 
             notify.success(response.data.message);

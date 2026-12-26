@@ -50,7 +50,12 @@ export const reviewService = {
   submitReview: async (request: ReviewRequest): Promise<ReviewResponse> => {
     const response = await apiClient.post<MaithilResponse<ReviewResponse>>(
       "/user/api/reviews",
-      request
+      request,
+      {
+        headers: {
+          "Idempotency-Key": crypto.randomUUID(),
+        },
+      }
     );
     return response.data.data;
   },
