@@ -20,6 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { authService } from "@/lib/services/auth-service";
+import TurnstileWidget from "@/components/TurnstileWidget";
 import { PRIVACY_POLICY_SECTIONS, TERMS_SECTIONS } from "@/lib/legal/content";
 import {
   Eye,
@@ -57,6 +58,7 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [legalModal, setLegalModal] = useState<"terms" | "privacy" | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   const form = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
@@ -66,7 +68,7 @@ export default function RegisterPage() {
   async function onSubmit(values: z.infer<typeof registerSchema>) {
     setIsLoading(true);
     try {
-      await authService.register(values);
+      await authService.register({ ...values, turnstileToken } as typeof values & { turnstileToken?: string });
       notify.success("Account created", {
         description: "Your MaithilHaat account is ready. Please sign in.",
       });
@@ -259,6 +261,8 @@ export default function RegisterPage() {
                       </FormItem>
                     )}
                   />
+
+                  <TurnstileWidget onVerify={setTurnstileToken} />
 
                   <Button
                     type="submit"

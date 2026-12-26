@@ -11,6 +11,7 @@ import ScrollProgress from "@/components/motion/ScrollProgress";
 import ScrollToTop from "@/components/navigation/ScrollToTop";
 import Script from "next/script";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import CloudflareAnalytics from "@/components/CloudflareAnalytics";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -81,6 +82,7 @@ export default function RootLayout({
           src="https://checkout.razorpay.com/v1/checkout.js"
           strategy="afterInteractive"
         />
+        <CloudflareAnalytics />
       </body>
     </html>
   );

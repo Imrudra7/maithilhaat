@@ -19,6 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { authService } from "@/lib/services/auth-service";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import TurnstileWidget from "@/components/TurnstileWidget";
 import { useAuth } from "@/context/AuthContext";
 import { notify } from "@/lib/notify";
 import { Eye, EyeOff, Loader2, LockKeyhole, LogIn, Mail, Sparkles } from "lucide-react";
@@ -82,11 +83,12 @@ function LoginContent() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
     setIsSubmitting(true);
     try {
-      const response = await authService.login(values);
+      const response = await authService.login({ ...values, turnstileToken } as typeof values & { turnstileToken?: string });
       login(response);
 
       notify.success("Welcome back", {
@@ -244,6 +246,8 @@ function LoginContent() {
                       </FormItem>
                     )}
                   />
+
+                  <TurnstileWidget onVerify={setTurnstileToken} />
 
                   <Button
                     type="submit"
