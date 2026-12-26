@@ -14,6 +14,8 @@ import { notify } from '@/lib/notify';
 
 const cartUrl = '/cart/api';
 const GUEST_CART_STORAGE_KEY = 'maithilhaat_guest_cart_v1';
+const POST_CHECKOUT_CLEAR_KEY = 'maithilhaat_post_checkout_clear_until';
+const POST_CHECKOUT_CLEAR_GUARD_MS = 6000;
 
 interface GuestCartEntry {
     productId: string;
@@ -23,6 +25,63 @@ interface GuestCartEntry {
 
 let isAuthenticatedSession = false;
 let activeSyncPromise: Promise<CartResponse | null> | null = null;
+let postCheckoutClearUntilMs = 0;
+let pendingCartRefreshTimers: number[] = [];
+
+function clearPendingRefreshTimers(): void {
+    if (typeof window === 'undefined' || pendingCartRefreshTimers.length === 0) return;
+    for (const id of pendingCartRefreshTimers) {
+        window.clearTimeout(id);
+    }
+    pendingCartRefreshTimers = [];
+}
+
+function setPostCheckoutClearGuard(): void {
+    const until = Date.now() + POST_CHECKOUT_CLEAR_GUARD_MS;
+    postCheckoutClearUntilMs = until;
+    if (typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined') {
+        try {
+            window.sessionStorage.setItem(POST_CHECKOUT_CLEAR_KEY, String(until));
+        } catch {
+            // Ignore storage errors
+        }
+    }
+}
+
+function clearPostCheckoutGuard(): void {
+    postCheckoutClearUntilMs = 0;
+    clearPendingRefreshTimers();
+    if (typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined') {
+        try {
+            window.sessionStorage.removeItem(POST_CHECKOUT_CLEAR_KEY);
+        } catch {
+            // Ignore storage errors
+        }
+    }
+}
+
+function isPostCheckoutClearGuardActive(): boolean {
+    const now = Date.now();
+    if (postCheckoutClearUntilMs > now) {
+        return true;
+    }
+    if (typeof window !== 'undefined' && typeof window.sessionStorage !== 'undefined') {
+        try {
+            const raw = window.sessionStorage.getItem(POST_CHECKOUT_CLEAR_KEY);
+            if (raw) {
+                const parsed = Number(raw);
+                if (Number.isFinite(parsed) && parsed > now) {
+                    postCheckoutClearUntilMs = parsed;
+                    return true;
+                }
+                window.sessionStorage.removeItem(POST_CHECKOUT_CLEAR_KEY);
+            }
+        } catch {
+            // Ignore storage errors
+        }
+    }
+    return false;
+}
 
 function isBrowser(): boolean {
     return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
@@ -280,7 +339,19 @@ export const cartService = {
         try {
             const response =
                 await apiClient.get<MaithilResponse<CartResponse>>(cartUrl);
-            return response.data.data;
+            const serverCart = response.data.data;
+            if ((serverCart?.items ?? []).length === 0) {
+                clearPostCheckoutGuard();
+                return serverCart;
+            }
+            if (isPostCheckoutClearGuardActive()) {
+                return {
+                    ...emptyGuestCartResponse(),
+                    cartId: serverCart.cartId,
+                    status: serverCart.status ?? 'ACTIVE',
+                };
+            }
+            return serverCart;
         } catch (error) {
             if (isUnauthorizedError(error)) {
                 isAuthenticatedSession = false;
@@ -293,6 +364,7 @@ export const cartService = {
     addToCart: async (
         requestBody: AddCartItemRequest
     ): Promise<CartResponse> => {
+        clearPostCheckoutGuard();
         if (!isAuthenticatedSession) {
             const entries = addGuestEntry(requestBody);
             const guestCart = await buildGuestCartResponse(entries);
@@ -333,6 +405,7 @@ export const cartService = {
     updateCart: async (
         requestBody: UpdateCartItemRequest
     ): Promise<CartResponse> => {
+        clearPostCheckoutGuard();
         if (!isAuthenticatedSession || requestBody.cartItemId.startsWith('guest:')) {
             const parsed = parseGuestItemId(requestBody.cartItemId);
             const entries = readGuestEntries();
@@ -375,6 +448,7 @@ export const cartService = {
     deleteItem: async (
         requestBody: UpdateCartItemRequest
     ): Promise<CartResponse> => {
+        clearPostCheckoutGuard();
         if (!isAuthenticatedSession || requestBody.cartItemId.startsWith('guest:')) {
             const parsed = parseGuestItemId(requestBody.cartItemId);
             const entries = readGuestEntries().filter(
@@ -402,6 +476,7 @@ export const cartService = {
     },
 
     clearCart: async (): Promise<CartResponse> => {
+        clearPostCheckoutGuard();
         if (!isAuthenticatedSession) {
             writeGuestEntries([]);
             const empty = emptyGuestCartResponse();
@@ -421,15 +496,18 @@ export const cartService = {
         return response.data.data;
     },
 
-    /** Call after a successful payment: backend clears cart async, so zero the badge instantly and re-sync shortly after. */
+    /** Call after a successful payment/COD confirmation: backend clears cart async, so zero badge + suppress stale reads briefly while re-syncing. */
     markCartCleared: (): void => {
         if (typeof window === 'undefined') return;
+        writeGuestEntries([]);
+        setPostCheckoutClearGuard();
+        clearPendingRefreshTimers();
         window.dispatchEvent(
             new CustomEvent('maithilhaat:cart-updated', {
-                detail: { action: 'clear', count: 0, cart: null },
+                detail: { action: 'clear', count: 0, cart: emptyGuestCartResponse() },
             })
         );
-        [1500, 4000].forEach((ms) =>
+        pendingCartRefreshTimers = [500, 2000, 5000].map((ms) =>
             window.setTimeout(
                 () => window.dispatchEvent(new CustomEvent('maithilhaat:cart-refresh')),
                 ms

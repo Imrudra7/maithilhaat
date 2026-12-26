@@ -103,19 +103,25 @@ export default function CartPage() {
   useEffect(() => {
     if (authLoading) return;
 
+    let active = true;
     const fetchCart = async () => {
       try {
         const data = await cartService.getCart();
-        setCart(data);
+        if (active) setCart(data);
       } catch (error) {
         console.error("Failed to fetch cart:", error);
-        notify.error("Could not load your cart");
+        if (active) notify.error("Could not load your cart");
       } finally {
-        setInitialLoading(false);
+        if (active) setInitialLoading(false);
       }
     };
 
     fetchCart();
+    window.addEventListener("maithilhaat:cart-refresh", fetchCart);
+    return () => {
+      active = false;
+      window.removeEventListener("maithilhaat:cart-refresh", fetchCart);
+    };
   }, [authLoading, isLoggedIn]);
 
   const setItemPending = (cartItemId: string, pending: boolean) => {
